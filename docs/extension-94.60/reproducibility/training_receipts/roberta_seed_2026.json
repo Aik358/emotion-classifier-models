@@ -1,0 +1,56 @@
+{
+  "component": "120K same-source RoBERTa-base ensemble member",
+  "seed": 2026,
+  "backbone": "RoBERTa-base sequence classifier",
+  "training_history": [
+    {
+      "stage": "supplement",
+      "rows": 120000,
+      "batch_size": 64,
+      "learning_rate": 3e-05,
+      "optimizer_steps": 1875,
+      "rdrop_weight": 0.0,
+      "epoch_statistics": [
+        {
+          "epoch": 1,
+          "loss": 0.14988717436790466,
+          "seconds": 136.62227579999308
+        }
+      ],
+      "peak_cuda_mib": 2460.82568359375
+    },
+    {
+      "stage": "official_train",
+      "rows": 15961,
+      "batch_size": 32,
+      "learning_rate": 2e-05,
+      "optimizer_steps": 1497,
+      "rdrop_weight": 0.0,
+      "epoch_statistics": [
+        {
+          "epoch": 1,
+          "loss": 0.18413381278514862,
+          "seconds": 20.92516749999777
+        },
+        {
+          "epoch": 2,
+          "loss": 0.11480388790369034,
+          "seconds": 42.24194659999921
+        },
+        {
+          "epoch": 3,
+          "loss": 0.08514895290136337,
+          "seconds": 63.47676330000104
+        }
+      ],
+      "peak_cuda_mib": 2448.6884765625
+    }
+  ],
+  "training_tensor_sha256": "81d1e8090889a6baaa6509a91d3c942ab2e4366c0a0cbbf04b328744be5ac69b",
+  "archived_training_tensor_sha256": "81d1e8090889a6baaa6509a91d3c942ab2e4366c0a0cbbf04b328744be5ac69b",
+  "tensor_replay_matches_archive": true,
+  "weight_bytes": 498625128,
+  "weight_sha256": "beb11acc5fce1dea3b6d33a71a5ae3f2d6c94ddc25f00dd303e4705522997438",
+  "validation_source_receipt": "ef5cce761809dc5473ae337351d471e0d24cd400ce5e19526a5c3dc98978bd83",
+  "data_rows_written": false
+}

@@ -1,0 +1,64 @@
+{
+  "github_repository": "Aik358/emotion-classifier-models",
+  "commit": "df5ea6418764b5f245482f2ff5423bdc2f00dec0",
+  "release_tag": "v2026.12.07",
+  "release_url": "https://github.com/Aik358/emotion-classifier-models/releases/tag/v2026.12.07",
+  "report": {
+    "source": "reports/EMOTION_CLASSIFICATION_EXTENSION_REPORT_20261207.md",
+    "docx": "output/Emotion_Classification_Extension_Report_94.60_20261207.docx",
+    "pdf": "output/Emotion_Classification_Extension_Report_94.60_20261207.pdf",
+    "rendered_pages": 12,
+    "body_font": "Times New Roman",
+    "text_color": "black",
+    "figures": 6
+  },
+  "frozen_reproduction": {
+    "accuracy": 0.946,
+    "macro_f1": 0.9110720335665694,
+    "correct": 1892,
+    "total": 2000,
+    "errors": 108,
+    "confusion_matrix_match": true,
+    "official_test_previously_used": true
+  },
+  "asset_receipts": [
+    {
+      "name": "roberta_scale_3seed_bundle.zip",
+      "bytes": 1510332582,
+      "sha256": "16ae931c74282abbfe3d64260f65b9e116edeb430356f8e578700c18a97c6dea"
+    },
+    {
+      "name": "c6_e5_extension_deltas.zip",
+      "bytes": 421722449,
+      "sha256": "410c5b96d4e4334d65c7a0afcf9af526a7d1b0caa2835093e689e41aea4500b0"
+    },
+    {
+      "name": "extension_manifest.json",
+      "bytes": 2109,
+      "sha256": "3ec689070944878e5f6678c75ca116ef5e3ac32672ef75e3002b50f094191d40"
+    }
+  ],
+  "base_checkpoints": {
+    "C6_s2026_sha256": "315afcb04495bedacb8c8680b75d8fde0aa2f0eba893021b543c530a03cf814a",
+    "E1_multilingual_e5_sha256": "6a74afa45809ad9a3f16d3d4a9ea5d9c30995cef41a96ece759beb21969c7df6",
+    "both_hashes_verified_inside_v2026_11_23_release_archives": true
+  },
+  "replay_checks": {
+    "three_roberta_base_seeds_tensor_hash_match": {
+      "13": true,
+      "42": true,
+      "2026": true
+    },
+    "c6_transfer_training_loss_matches_within_1e_6": true,
+    "c6_transfer_archived_decisions_match": {
+      "validation": 1996,
+      "test": 2000
+    },
+    "e5_names_only_training_loss_matches_within_1e_6": true,
+    "full_rebuilt_metrics_and_confusion_matrix_match": true,
+    "release_zip_integrity_crc_verified": true,
+    "release_cli_smoke_test": "success; extracted release zips plus required C6/E1 bases loaded and predicted one text"
+  },
+  "c6_transfer_tensor_history_digest_available": false,
+  "cleanup_policy": "Temporary model weights and zip bundles will be removed from G: after publication; lightweight receipts retained under reports/extension_9460_release_20261207."
+}

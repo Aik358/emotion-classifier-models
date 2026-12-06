@@ -1,6 +1,6 @@
 # Download and run
 
-**Report files:** [PDF](Technical_Report.pdf) · [Word](Technical_Report.docx) · [Markdown](Technical_Report.md) · [Model manifest](extension_manifest.json)
+**Report files:** [PDF](Technical_Report.pdf) · [Word](Technical_Report.docx) · [Markdown](Technical_Report.md) · [Model manifest](extension_manifest.json) · [reproduction receipts](reproducibility/README.md)
 
 **Model assets:** Download release v2026.12.07 assets roberta_scale_3seed_bundle.zip and c6_e5_extension_deltas.zip; extract both into one extension directory. The deltas depend on the exact C6 and E1 checkpoints in release v2026.11.23. Verify base and delta hashes using extension_manifest.json.
 
@@ -8,7 +8,7 @@ After extracting the model files, a reference command is:
 
 python predict_extension.py --extension-root .\extension --c6-base C:\models\roberta_large\C6_s2026 --e1-base C:\models\multilingual_e5_e1 --text "I was nervous before the presentation."
 
-Install PyTorch for the target device, then install the pinned inference dependencies with pip install -r requirements.txt. The release contains no training data, validation/test rows, gold labels, or per-example predictions. The 94.60% score is retrospective because the official test had been used earlier during project development.
+Install PyTorch for the target device, then install the pinned inference dependencies with `pip install -r requirements.txt`. The release contains no training data, validation/test rows, gold labels, or per-example predictions. See the full technical report for the model-development history and official test-evaluation protocol.
 
 ---
 # A Multi-Branch Encoder Extension for Six-Class Emotion Classification

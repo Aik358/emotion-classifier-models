@@ -1,0 +1,36 @@
+{
+  "component": "Multilingual E5-small pairwise reranker delta",
+  "base_model": "project E1-balanced multilingual-E5-small checkpoint",
+  "base_model_sha256": "6a74afa45809ad9a3f16d3d4a9ea5d9c30995cef41a96ece759beb21969c7df6",
+  "trainable_scope": [
+    "encoder layer 10",
+    "encoder layer 11",
+    "shared candidate-span MLP"
+  ],
+  "pair_training_examples": 15081,
+  "training_protocol_sha256": "5c124d0fdfbb9815d9f841c53cceda72e5b2a02c669498bc10996277ab19b59f",
+  "training_loss": [
+    0.21990935504436493,
+    0.12226661294698715
+  ],
+  "reference_training_loss": [
+    0.21990935504436493,
+    0.12226661294698715
+  ],
+  "training_loss_replay_within_1e-6": true,
+  "trainable_parameters": 3598337,
+  "delta_keys": 36,
+  "delta_bytes": 14397460,
+  "delta_sha256": "ab5f3e13b68c38b7333b0c4f24daff86aff2df09afb8e26d1d22a3f450b8783b",
+  "development_frozen_gate": {
+    "base_margin_multiplier": 1.0,
+    "threshold": 1.5
+  },
+  "candidate_pairs": [
+    "fear / surprise",
+    "joy / surprise",
+    "joy / love"
+  ],
+  "trained_pair_order_augmentation": "A/B and B/A order per example",
+  "trained_dataset_rows_written_to_export": false
+}

@@ -1,0 +1,134 @@
+{
+  "model": "Three-seed RoBERTa-base geometric ensemble + 120K C6 upper-layer transfer + E5 pairwise reranker",
+  "n_test": 2000,
+  "metrics": {
+    "n_examples": 2000,
+    "accuracy": 0.946,
+    "macro_f1": 0.9110720335665694,
+    "macro_precision": 0.9143760773181265,
+    "macro_recall": 0.9086979207799404,
+    "errors": 108,
+    "wilson_low": 0.9352121487009426,
+    "wilson_high": 0.9550778451241797
+  },
+  "per_class": [
+    {
+      "label": 0,
+      "emotion": "sadness",
+      "precision": 0.966044142614601,
+      "recall": 0.9793459552495697,
+      "f1": 0.9726495726495726,
+      "support": 581
+    },
+    {
+      "label": 1,
+      "emotion": "joy",
+      "precision": 0.9723032069970845,
+      "recall": 0.9597122302158273,
+      "f1": 0.9659666908037654,
+      "support": 695
+    },
+    {
+      "label": 2,
+      "emotion": "love",
+      "precision": 0.8579881656804734,
+      "recall": 0.9119496855345912,
+      "f1": 0.8841463414634146,
+      "support": 159
+    },
+    {
+      "label": 3,
+      "emotion": "anger",
+      "precision": 0.9384057971014492,
+      "recall": 0.9418181818181818,
+      "f1": 0.9401088929219601,
+      "support": 275
+    },
+    {
+      "label": 4,
+      "emotion": "fear",
+      "precision": 0.9181818181818182,
+      "recall": 0.9017857142857143,
+      "f1": 0.9099099099099099,
+      "support": 224
+    },
+    {
+      "label": 5,
+      "emotion": "surprise",
+      "precision": 0.8333333333333334,
+      "recall": 0.7575757575757576,
+      "f1": 0.7936507936507936,
+      "support": 66
+    }
+  ],
+  "confusion_matrix": [
+    [
+      569,
+      2,
+      0,
+      8,
+      2,
+      0
+    ],
+    [
+      1,
+      667,
+      24,
+      1,
+      0,
+      2
+    ],
+    [
+      0,
+      14,
+      145,
+      0,
+      0,
+      0
+    ],
+    [
+      11,
+      1,
+      0,
+      259,
+      4,
+      0
+    ],
+    [
+      6,
+      0,
+      0,
+      8,
+      202,
+      8
+    ],
+    [
+      2,
+      2,
+      0,
+      0,
+      12,
+      50
+    ]
+  ],
+  "c6_transfer_weight": 0.15610342477303527,
+  "roberta_geometric_weights": [
+    0.4029698490329492,
+    0.32379145299830225,
+    0.27323869796874856
+  ],
+  "e5_gate": {
+    "base_margin_multiplier": 1.0,
+    "threshold": 1.5
+  },
+  "matches_archived_result": {
+    "accuracy": true,
+    "macro_f1": true,
+    "errors": true,
+    "confusion_matrix": true
+  },
+  "matches_archived_result_all_fields": true,
+  "official_test_has_prior_use": true,
+  "official_test_sha256": "6f8407fa1ca9c310f55781f082ed73812f6551e8dda2c61973123a121869245b",
+  "prediction_rows_or_labels_in_release": false
+}

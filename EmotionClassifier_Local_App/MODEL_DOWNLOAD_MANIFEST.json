@@ -1,0 +1,59 @@
+{
+  "format": 1,
+  "c5_alias": {
+    "model": "C5_s2026",
+    "alias_of": "C3_s2026",
+    "reason": "C5's prespecified E5 override gate was disabled; its predictions equal C3 exactly.",
+    "c3_weights_sha256": "b670a9571e8ac5448ebdf78fed0cddabd92606044d380caaeeede559ca6cbec5"
+  },
+  "archives": [
+    {
+      "bundle": "classic_models.zip",
+      "bytes": 9202686,
+      "sha256": "bdc6cb320300668877a50ad42416fbfc14985191d52ff0553b53ccce75be84f1",
+      "install_directory": "classic",
+      "files": 5,
+      "model_weight_bytes": 9202048
+    },
+    {
+      "bundle": "roberta_base_c3_c5.zip",
+      "bytes": 503443461,
+      "sha256": "ff71b42a4423e947e0f259bcc5b2788362b6583fa7e00b6c4996f6b572cf1691",
+      "install_directory": "roberta_base",
+      "files": 9,
+      "model_weight_bytes": 503442113
+    },
+    {
+      "bundle": "roberta_large_c6.zip",
+      "bytes": 1426330384,
+      "sha256": "240f33c3e9116095da179ebcff0624d1238b48ee6bb73c9fc65500dc2c73020f",
+      "install_directory": "roberta_large",
+      "files": 8,
+      "model_weight_bytes": 1426329148
+    },
+    {
+      "bundle": "multilingual_e5_e1.zip",
+      "bytes": 492803721,
+      "sha256": "5371831f835a411ad3a5542f849b1d8887f7f1a51ac0f18c8815d67ce835adac",
+      "install_directory": "multilingual_e5_e1",
+      "files": 8,
+      "model_weight_bytes": 492802511
+    },
+    {
+      "bundle": "multilingual_e5_teacher.zip",
+      "bytes": 492861224,
+      "sha256": "35f4ecdd75c54af046a91779399db0b11753185572fa499247a1bf2144a3ff65",
+      "install_directory": "multilingual_e5_teacher",
+      "files": 7,
+      "model_weight_bytes": 492859990
+    },
+    {
+      "bundle": "bert_base.zip",
+      "bytes": 438917561,
+      "sha256": "5e6749bcc13b8a360b9b172bba11a96f1675bae089e1389d4b744b1d8828f48e",
+      "install_directory": "bert",
+      "files": 7,
+      "model_weight_bytes": 438916707
+    }
+  ]
+}

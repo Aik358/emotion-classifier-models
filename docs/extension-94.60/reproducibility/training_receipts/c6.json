@@ -1,0 +1,63 @@
+{
+  "component": "C6 RoBERTa-large upper-eight-layer transfer delta",
+  "starting_checkpoint_sha256": "315afcb04495bedacb8c8680b75d8fde0aa2f0eba893021b543c530a03cf814a",
+  "original_final_tensor_sha256": null,
+  "rebuild_final_tensor_sha256": "55da771b2f99d6abca138a3f25cdba2651c62b1001fd126c21b9fe7df0fb4db2",
+  "original_tensor_digest_available": false,
+  "training_loss_replay_within_1e-6": true,
+  "training_history": [
+    {
+      "stage": "supplement",
+      "rows": 120000,
+      "batch_size": 64,
+      "learning_rate": 1e-05,
+      "optimizer_steps": 1875,
+      "rdrop_weight": 0.0,
+      "epoch_statistics": [
+        {
+          "epoch": 1,
+          "loss": 0.037811122834682465,
+          "seconds": 210.97663040000043
+        }
+      ],
+      "peak_cuda_mib": 3023.1494140625
+    },
+    {
+      "stage": "official_train",
+      "rows": 15961,
+      "batch_size": 32,
+      "learning_rate": 8e-06,
+      "optimizer_steps": 998,
+      "rdrop_weight": 0.0,
+      "epoch_statistics": [
+        {
+          "epoch": 1,
+          "loss": 0.09271244704723358,
+          "seconds": 30.415137299998605
+        },
+        {
+          "epoch": 2,
+          "loss": 0.0791952982544899,
+          "seconds": 60.74539770000047
+        }
+      ],
+      "peak_cuda_mib": 3019.56689453125
+    }
+  ],
+  "trainable_parameters": 101825542,
+  "delta_keys": 132,
+  "delta_bytes": 407318216,
+  "delta_sha256": "50fadab0c3651eb4debafdaf9a8e618de2260d8887a62c085355c893a3721acb",
+  "test_rows": 2000,
+  "test_prediction_decisions_matching_archived_transfer": 2000,
+  "validation_rows": 1996,
+  "validation_prediction_decisions_matching_archived_transfer": 1996,
+  "validation_index_sha256": "6900501c41f194d3232fe4c953f887552ad684d321618ef37dddfb3c49a98d54",
+  "test_sha256": "6f8407fa1ca9c310f55781f082ed73812f6551e8dda2c61973123a121869245b",
+  "data_and_source_protocol_sha256": "1904b7f1ae1ce9e84dd1f585915ece5b20c246955098f016315fa60f6580af6d",
+  "test_label_data_written_to_export": false,
+  "trainable_scope": [
+    "RoBERTa-large encoder layers 16-23",
+    "six-class classifier"
+  ]
+}

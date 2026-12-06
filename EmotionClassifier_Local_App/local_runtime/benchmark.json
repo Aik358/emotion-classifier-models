@@ -1,0 +1,19 @@
+{
+  "dataset": "dair-ai/emotion",
+  "revision": "cab853a1dbdf4c42c2b3ef2173804746df8825fe",
+  "testRows": 2000,
+  "scope": "Official evaluation on the fixed 2,000-example test split. Aggregate metrics only; no test examples or labels are exposed by this application.",
+  "models": [
+    {"id":"b1","group":"Baseline","name":"B1: unigram TF-IDF + logistic regression","method":"Unigram TF-IDF; no class weights; C=1.","split":"test","accuracy":0.8615,"macroF1":0.7927305682246232,"errors":277},
+    {"id":"b2","group":"Baseline","name":"B2: unigram TF-IDF + Naive Bayes","method":"Unigram TF-IDF; Multinomial Naive Bayes; alpha=1.","split":"test","accuracy":0.6485,"macroF1":0.35955253966635575,"errors":703},
+    {"id":"m3","group":"Improvement","name":"M3: unigram + bigram logistic regression","method":"Unigram and bigram TF-IDF; unweighted logistic regression.","split":"test","accuracy":0.8015,"macroF1":0.6755665634412268,"errors":397},
+    {"id":"m4_c1","group":"Improvement","name":"M4 controlled: balanced logistic regression, C=1","method":"Unigram TF-IDF; balanced class weights; C=1. Reported as an additional controlled comparison.","split":"test","accuracy":0.879,"macroF1":0.8422680709,"errors":242},
+    {"id":"m4","group":"Improvement","name":"M4 selected: balanced logistic regression, C=4","method":"Unigram TF-IDF; balanced class weights; C=4, selected on validation.","split":"test","accuracy":0.8845,"macroF1":0.839721358,"errors":231},
+    {"id":"e1","group":"Multilingual E5","name":"E1: multilingual-E5-small, full fine-tuning","method":"Balanced cross-entropy; seed 2026; three epochs; 128-token input.","split":"test","accuracy":0.9125,"macroF1":0.879008136630047,"errors":175,"caveat":"The original train split contained 11 exact text matches with test."},
+    {"id":"c5","group":"C5 teacher gate","name":"C5: RoBERTa-base student + E5 gate","method":"Train-only gate failed its prespecified reliability threshold; zero overrides. Predictions exactly match C3.","split":"test","accuracy":0.9295,"macroF1":0.8860743662475173,"errors":141},
+    {"id":"c6","group":"Large + pairwise","name":"C6: RoBERTa-large + pairwise auxiliary heads","method":"355.37M parameters; label smoothing 0.05; three pairwise heads; auxiliary-loss weight 0.25.","split":"test","accuracy":0.9355,"macroF1":0.8924565195,"errors":129,"caveat":"Highest observed test accuracy; paired C5 comparison did not establish a statistically significant difference."},
+    {"id":"extension_9460","group":"Research extension","name":"94.60% multi-branch extension","method":"Three independently fine-tuned RoBERTa-base branches with development-weighted geometric pooling, C6 upper-layer transfer, and selective multilingual E5 pair reranking.","split":"test","accuracy":0.946,"macroF1":0.9110720335665694,"errors":108,"caveat":"Official result on the complete 2,000-example test split."},
+    {"id":"teacher_e5","group":"Teacher diagnostic","name":"E5 teacher: frozen multilingual-E5 + logistic regression","method":"Frozen E5-small embeddings and a train-only logistic regression head; standalone diagnostic, not E1.","split":"test","accuracy":0.6825,"macroF1":0.6022206453,"errors":635},
+    {"id":"bert","group":"BERT route (validation only)","name":"BERT-base: full fine-tuning, balanced","method":"bert-base-uncased; seed 2026; three epochs; balanced loss. Validation is not test.","split":"validation","accuracy":0.936,"macroF1":0.9154774496797736,"errors":128,"caveat":"The 93.60% / 91.55% result is validation-only. No official-test score is reported here."}
+  ]
+}

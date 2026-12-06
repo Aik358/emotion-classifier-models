@@ -1,0 +1,22 @@
+{
+  "format": 1,
+  "dataset": "dair-ai/emotion",
+  "revision": "cab853a1dbdf4c42c2b3ef2173804746df8825fe",
+  "notebooks": [
+    {
+      "file": "notebooks/baseline_models_training.ipynb",
+      "bytes": 56667,
+      "sha256": "2eaab47b427abf059d7f1a39504139a2c7c4e602e228e2ded19333aba42c752a",
+      "cells": 44,
+      "code_outputs": 0
+    },
+    {
+      "file": "notebooks/data_cleaning.ipynb",
+      "bytes": 20383,
+      "sha256": "f992ea796d6930b26d80093359ff7089aeffcf0666c17fb07f6261f54d0858a2",
+      "cells": 17,
+      "code_outputs": 0
+    }
+  ],
+  "publication_note": "Notebook outputs, execution counts, embedded dataset examples, and API response caches are not distributed."
+}

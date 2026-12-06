@@ -1,0 +1,58 @@
+{
+  "format": 1,
+  "release_tag": "v2026.12.07",
+  "release_base": "https://github.com/Aik358/emotion-classifier-models/releases/download/v2026.12.07",
+  "model_id": "extension_9460",
+  "display_name": "94.60% multi-branch extension",
+  "official_test_rows": 2000,
+  "accuracy": 0.946,
+  "macro_f1": 0.9110720335665694,
+  "errors": 108,
+  "required_base_models": [
+    {
+      "bundle": "roberta_large_c6.zip",
+      "release_tag": "v2026.11.23",
+      "install_directory": "roberta_large",
+      "model_directory": "C6_s2026",
+      "weight_sha256": "315afcb04495bedacb8c8680b75d8fde0aa2f0eba893021b543c530a03cf814a"
+    },
+    {
+      "bundle": "multilingual_e5_e1.zip",
+      "release_tag": "v2026.11.23",
+      "install_directory": "multilingual_e5_e1",
+      "model_directory": ".",
+      "weight_sha256": "6a74afa45809ad9a3f16d3d4a9ea5d9c30995cef41a96ece759beb21969c7df6"
+    }
+  ],
+  "assets": [
+    {
+      "bundle": "roberta_scale_3seed_bundle.zip",
+      "bytes": 1510332582,
+      "sha256": "16ae931c74282abbfe3d64260f65b9e116edeb430356f8e578700c18a97c6dea",
+      "install_directory": "extension_9460/scale",
+      "expanded_bytes": 1510328940,
+      "max_expanded_bytes": 1800000000,
+      "expected_top_level": ["roberta_scale"]
+    },
+    {
+      "bundle": "c6_e5_extension_deltas.zip",
+      "bytes": 421722449,
+      "sha256": "410c5b96d4e4334d65c7a0afcf9af526a7d1b0caa2835093e689e41aea4500b0",
+      "install_directory": "extension_9460/deltas",
+      "expanded_bytes": 421721709,
+      "max_expanded_bytes": 800000000,
+      "expected_top_level": ["c6", "e5_reranker", "final_rebuild_receipt.json"]
+    }
+  ],
+  "roberta_geometric_weights": [
+    0.4029698490329492,
+    0.32379145299830225,
+    0.27323869796874856
+  ],
+  "c6_transfer_weight": 0.15610342477303527,
+  "e5_gate": {
+    "base_margin_multiplier": 1.0,
+    "threshold": 1.5
+  },
+  "e5_reranker_pairs": [["fear", "surprise"], ["joy", "surprise"], ["joy", "love"]]
+}
