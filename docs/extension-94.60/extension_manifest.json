@@ -1,0 +1,56 @@
+{
+  "release_tag": "v2026.12.07",
+  "system": "Three 120K RoBERTa-base seed classifiers + C6 upper-layer transfer + selective E5 pair reranker",
+  "metrics": {
+    "n_examples": 2000,
+    "accuracy": 0.946,
+    "macro_f1": 0.9110720335665694,
+    "macro_precision": 0.9143760773181265,
+    "macro_recall": 0.9086979207799404,
+    "errors": 108,
+    "wilson_low": 0.9352121487009426,
+    "wilson_high": 0.9550778451241797
+  },
+  "official_test_rows": 2000,
+  "official_test_sha256": "6f8407fa1ca9c310f55781f082ed73812f6551e8dda2c61973123a121869245b",
+  "official_test_has_prior_use": true,
+  "inference_assets": [
+    {
+      "asset": "roberta_scale_3seed_bundle.zip",
+      "bytes": 1510332582,
+      "sha256": "16ae931c74282abbfe3d64260f65b9e116edeb430356f8e578700c18a97c6dea",
+      "contains": "Three complete RoBERTa-base classifiers, tokenizers, and per-seed training receipts."
+    },
+    {
+      "asset": "c6_e5_extension_deltas.zip",
+      "bytes": 421722449,
+      "sha256": "410c5b96d4e4334d65c7a0afcf9af526a7d1b0caa2835093e689e41aea4500b0",
+      "contains": "C6 upper-eight-layer delta, E5 top-two-layer reranker delta, and aggregate replay receipts; no test rows or per-example outputs."
+    }
+  ],
+  "required_base_assets": [
+    {
+      "release_tag": "v2026.11.23",
+      "asset": "roberta_large_c6.zip",
+      "model_weight_sha256": "315afcb04495bedacb8c8680b75d8fde0aa2f0eba893021b543c530a03cf814a",
+      "purpose": "Starting checkpoint for the C6 upper-eight-layer transfer delta."
+    },
+    {
+      "release_tag": "v2026.11.23",
+      "asset": "multilingual_e5_e1.zip",
+      "model_weight_sha256": "6a74afa45809ad9a3f16d3d4a9ea5d9c30995cef41a96ece759beb21969c7df6",
+      "purpose": "E1 checkpoint used to initialize the E5 pair reranker."
+    }
+  ],
+  "fusion": [
+    0.4029698490329492,
+    0.32379145299830225,
+    0.27323869796874856
+  ],
+  "c6_transfer_weight": 0.15610342477303527,
+  "e5_gate": {
+    "base_margin_multiplier": 1.0,
+    "threshold": 1.5
+  },
+  "test_rows_labels_or_individual_predictions_in_assets": false
+}
