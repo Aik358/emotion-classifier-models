@@ -36,7 +36,7 @@ def _version_satisfies(installed: str, constraint: str) -> bool:
 
 def main():
     if len(sys.argv) < 2:
-        raise SystemExit("Expected probe mode: python, stack, or inventory")
+        raise SystemExit("Expected probe mode: python, stack, torch-runtime, inventory, or instance-key")
     mode = sys.argv[1]
     if mode == "python":
         print("\t".join((str(sys.version_info.major), str(sys.version_info.minor),
@@ -73,13 +73,16 @@ def main():
             return
         print(f"OK\t{torch.__version__}\t{torch.cuda.is_available()}")
         return
-    if mode == "inventory":
+    if mode in ("inventory", "instance-key"):
         if len(sys.argv) != 3:
-            raise SystemExit("Inventory mode requires the app's local_runtime directory")
+            raise SystemExit(f"{mode} mode requires the app's local_runtime directory")
         sys.path.insert(0, str(Path(sys.argv[2]).resolve()))
         import server
         import json
-        print(json.dumps(server.public_models(), ensure_ascii=True))
+        if mode == "instance-key":
+            print(server.service_instance_key())
+        else:
+            print(json.dumps(server.public_models(), ensure_ascii=True))
         return
     raise SystemExit(f"Unknown probe mode: {mode}")
 

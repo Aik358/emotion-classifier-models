@@ -51,7 +51,15 @@ _lock = threading.RLock()
 _engine = None
 _loaded_model_id = None
 SERVICE_NAME = "Local emotion-classification service"
-SERVICE_VERSION = "1.1.0"
+SERVICE_VERSION = "1.2.0"
+
+
+CLASSIC_ROOT = RUNTIME_ROOT / "classic_webapp"
+WEBAPP_FILES = {
+    "classic": (CLASSIC_ROOT / "index.html", CLASSIC_ROOT / "app.js"),
+    "extension": tuple(RUNTIME_ROOT / name for name in
+                       ("index.html", "app.js", "styles.css", "viz.js", "research.json")),
+}
 
 
 def _available_system_memory() -> int | None:
@@ -124,7 +132,8 @@ def model_root() -> Path:
 
 
 def service_instance_key() -> str:
-    identity = f"{APP_ROOT.resolve()}\n{model_root()}".lower().encode("utf-8")
+    classical_only = int(os.environ.get("EMOTION_CLASSIFIER_CLASSICAL_ONLY") == "1")
+    identity = f"{APP_ROOT}\n{model_root()}\n{classical_only}".lower().encode("utf-8")
     return hashlib.sha256(identity).hexdigest()[:20]
 
 
@@ -435,7 +444,7 @@ def call_provider(body: dict, test_only: bool = False):
 
 
 class Handler(BaseHTTPRequestHandler):
-    server_version = "EmotionClassifierLocal/1.1"
+    server_version = f"EmotionClassifierLocal/{SERVICE_VERSION}"
 
     def log_message(self, fmt, *args):
         quiet = os.environ.get("EMOTION_CLASSIFIER_QUIET", "")
@@ -455,6 +464,13 @@ class Handler(BaseHTTPRequestHandler):
     def _json(self, status: int, value):
         self._send(status, json.dumps(value, ensure_ascii=False).encode("utf-8"), "application/json; charset=utf-8")
 
+    def _static(self, path: Path, content_type: str):
+        try:
+            data = path.read_bytes()
+        except OSError:
+            return self._json(404, {"error": "App file unavailable. Extract the complete app ZIP."})
+        return self._send(200, data, content_type)
+
     def do_GET(self):
         route = urllib.parse.urlsplit(self.path).path
         if route == "/favicon.ico":
@@ -462,14 +478,18 @@ class Handler(BaseHTTPRequestHandler):
             self.send_header("Cache-Control", "public, max-age=86400")
             self.end_headers()
             return
-        if route in ("/", "/index.html"):
-            return self._send(200, (RUNTIME_ROOT / "index.html").read_bytes(), "text/html; charset=utf-8")
-        if route == "/app.js":
-            return self._send(200, (RUNTIME_ROOT / "app.js").read_bytes(), "text/javascript; charset=utf-8")
+        if route in ("/", "/index.html", "/classic", "/classic/", "/classic/index.html"):
+            return self._static(CLASSIC_ROOT / "index.html", "text/html; charset=utf-8")
+        if route in ("/extension", "/extension/", "/extension/index.html"):
+            return self._static(RUNTIME_ROOT / "index.html", "text/html; charset=utf-8")
+        if route in ("/app.js", "/classic/app.js"):
+            return self._static(CLASSIC_ROOT / "app.js", "text/javascript; charset=utf-8")
+        if route == "/extension/app.js":
+            return self._static(RUNTIME_ROOT / "app.js", "text/javascript; charset=utf-8")
         if route == "/viz.js":
-            return self._send(200, (RUNTIME_ROOT / "viz.js").read_bytes(), "text/javascript; charset=utf-8")
+            return self._static(RUNTIME_ROOT / "viz.js", "text/javascript; charset=utf-8")
         if route == "/styles.css":
-            return self._send(200, (RUNTIME_ROOT / "styles.css").read_bytes(), "text/css; charset=utf-8")
+            return self._static(RUNTIME_ROOT / "styles.css", "text/css; charset=utf-8")
         if route in ("/research.json", "/api/research"):
             try:
                 return self._json(200, research())
@@ -499,6 +519,7 @@ class Handler(BaseHTTPRequestHandler):
                     runtime = "Python inference dependencies are not installed"
             return self._json(200, {"status": "ok", "service": SERVICE_NAME, "serviceVersion": SERVICE_VERSION,
                                     "instanceKey": service_instance_key(), "runtime": runtime,
+                                    "webApps": [name for name, files in WEBAPP_FILES.items() if all(p.is_file() for p in files)],
                                     "availableModels": len(available), "totalModels": len(MODELS)})
         if route == "/api/models":
             return self._json(200, {"models": public_models()})

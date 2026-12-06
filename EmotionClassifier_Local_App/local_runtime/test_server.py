@@ -172,7 +172,9 @@ class LocalServerTests(unittest.TestCase):
         base = f"http://127.0.0.1:{httpd.server_port}"
         try:
             with urlopen(base + "/api/health") as response:
-                self.assertEqual(json.load(response)["totalModels"], 11)
+                health = json.load(response)
+                self.assertEqual(health["totalModels"], 11)
+                self.assertEqual(health["webApps"], ["classic", "extension"])
             with urlopen(base + "/api/models") as response:
                 self.assertEqual(len(json.load(response)["models"]), 11)
             with urlopen(base + "/api/benchmark") as response:
@@ -183,6 +185,22 @@ class LocalServerTests(unittest.TestCase):
                 self.assertIn(b"Read the feeling", page)
                 self.assertIn(b"Connect your API provider", page)
                 self.assertIn(b"Model test results", page)
+                self.assertIn(b'src="/classic/app.js"', page)
+            with urlopen(base + "/classic/") as response:
+                self.assertEqual(response.read(), page)
+            with urlopen(base + "/extension/") as response:
+                page = response.read()
+                self.assertIn(b'src="/extension/app.js"', page)
+                self.assertIn(b"Inside the 94.60% extension", page)
+            with urlopen(base + "/classic/app.js") as response:
+                self.assertEqual(response.read(), (server.CLASSIC_ROOT / "app.js").read_bytes())
+            with urlopen(base + "/extension/app.js") as response:
+                self.assertEqual(response.read(), (server.RUNTIME_ROOT / "app.js").read_bytes())
+            for route in ("/viz.js", "/styles.css", "/assets/fonts/inter-latin.woff2"):
+                with self.subTest(route=route), urlopen(base + route) as response:
+                    self.assertTrue(response.read())
+            with urlopen(base + "/api/research") as response:
+                self.assertEqual(json.load(response), server.research())
             request = Request(base + "/api/provider/test", data=json.dumps({"provider": "invalid"}).encode(), headers={"content-type": "application/json"})
             with self.assertRaises(HTTPError) as provider_error:
                 urlopen(request)

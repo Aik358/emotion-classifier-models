@@ -10,7 +10,10 @@ The interface is self-contained: fonts, styles, and scripts ship with the app, s
 2. Choose English or Simplified Chinese. The initializer scans installed Python interpreters and marks environments whose dependencies already match. It requires Python 3.11 or later.
 3. If needed, it creates an isolated runtime under `%LOCALAPPDATA%\EmotionClassifier\runtimes`. This runtime does not alter the selected system Python. An interrupted pip installation is repaired in that isolated folder.
 4. Choose a model directory and install a model. The extension installer downloads the exact C6 and E1 prerequisite checkpoints when needed, verifies their weight hashes, and then fetches the two extension assets from the public release. Temporary ZIPs are deleted after extraction.
-5. Select **Start local app**. The service opens a `127.0.0.1` address. Re-running the initializer reuses the matching running service. If an older copy of this app owns the port, it verifies the listener process before restarting it.
+5. Select **Start local app** and choose **Classic Web App** (press Enter) or **Extension Web App** (enter `2`). The setup prints the selected local URL and offers to open it in your browser. Classic is the lightweight prediction interface and selects M4 when it is available. Extension shows the research figures, encoder architecture, and the decision path for predictions from the installed extension model.
+6. To switch, rerun the launcher and select the other interface, or use `/classic/` and `/extension/` on the printed local port. Both pages use the same service and model directory. If only the bundled models are installed, both pages can use them.
+
+To start the backend directly from PowerShell, run `.\run-local.ps1 -WebApp classic` or `.\run-local.ps1 -WebApp extension`. These commands print the URL for the selected interface.
 
 ## Model choices
 
@@ -34,6 +37,6 @@ To reuse an existing local model, choose its absolute model path in the initiali
 ## Troubleshooting
 
 - If dependency installation fails, rerun the initializer. It checks the app-specific environment and repairs pip there before attempting installation again.
-- If an old local server is detected, the initializer restarts it only after confirming its process is the local Python server. It does not start a second copy of the large model process.
+- With the same model directory and runtime mode, the launcher reuses the running service when switching interfaces. If an older process from this installation needs to be replaced, the initializer verifies the listener before it restarts the service.
 - If the GPU runs low on memory, inference automatically switches to CPU. Close other model processes and restart the service to use the GPU again.
 - If a download is interrupted, rerun initialization. Verified installed model folders are preserved; incomplete temporary downloads are removed and can be retried.

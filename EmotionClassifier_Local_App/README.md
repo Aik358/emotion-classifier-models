@@ -4,7 +4,7 @@ This source package contains a bilingual Windows app and the pinned manifests ne
 
 ## Start the app
 
-Download and extract the latest `EmotionClassifier_Local_App` ZIP from this repository's Releases, then run `Initialize-Local.bat`. The initializer checks Python and inference libraries, creates an isolated runtime when needed, lets you choose where models are stored, and launches the browser interface on a local port.
+Download and extract the latest `EmotionClassifier_Local_App` ZIP from this repository's Releases, then run `Initialize-Local.bat`. The initializer checks Python and inference libraries, creates an isolated runtime when needed, and lets you choose where models are stored. Select **Start local app**, then choose **Classic Web App** (default) or **Extension Web App**.
 
 The initializer can install the 94.60% extension and its exact C6/E1 base checkpoints, or download all model packs. Every downloaded archive is checked against a pinned byte count and SHA-256. Temporary ZIPs are removed after installation. See `README_LOCAL.md` for model, storage, and troubleshooting details.
 
@@ -16,7 +16,7 @@ The browser displays aggregate metrics only; this package does not contain data 
 
 ## Interface
 
-The browser interface runs entirely on this computer and works offline.
+Both interfaces work offline and share the local model service. Classic provides the original prediction form, six-class result, benchmark and optional assistant. Extension adds the following research views.
 
 - **Analyze**: pick an installed checkpoint, enter a sentence, and read the six class probabilities.
 - **Decision path**: after a prediction the app shows how the answer was produced. For the 94.60% extension this includes each branch, the fusion weights, and the reranking gate decision.

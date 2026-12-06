@@ -12,9 +12,9 @@ The [reproduction receipts](docs/extension-94.60/reproducibility/README.md) incl
 
 ## Windows local app
 
-Download [`EmotionClassifier_Local_App_v2026.12.07.2.zip`](https://github.com/Aik358/emotion-classifier-models/releases/download/v2026.12.07.2/EmotionClassifier_Local_App_v2026.12.07.2.zip) from release `v2026.12.07.2`, extract it, and run `Initialize-Local.bat`. The app checks Python and inference dependencies, installs the C6/E1 base checkpoints and extension when selected, verifies SHA-256 hashes, and starts the browser UI on a local port. It can download only the extension or all available model packs.
+Download [`EmotionClassifier_Local_App_v2026.12.07.3.zip`](https://github.com/Aik358/emotion-classifier-models/releases/download/v2026.12.07.3/EmotionClassifier_Local_App_v2026.12.07.3.zip) from release `v2026.12.07.3`, extract it, and run `Initialize-Local.bat`. After the Python and model checks, select **Start local app** and choose **Classic Web App** (default) or **Extension Web App**. The app can download the extension with its required C6 and E1 checkpoints or install all available model packs.
 
-See the [release notes](docs/local-app-release-v2026.12.07.2.md) for the file hashes, changes, and verification record. The interface shows the decision path of the extension, the research figures, and a 3D view of the encoder stacks.
+Both interfaces share one local inference service and model directory. The Extension interface shows the decision path, the research figures, and a 3D view of the encoder stacks. See the [release notes](docs/local-app-release-v2026.12.07.3.md).
 
 The app ZIP includes the classic models. Transformer model assets remain separate, so teachers can download only the required models. The app displays aggregate model metrics and does not include dataset rows, test labels, or per-example predictions. Setup, disk-space, and troubleshooting details are in [`EmotionClassifier_Local_App/README_LOCAL.md`](EmotionClassifier_Local_App/README_LOCAL.md).
 

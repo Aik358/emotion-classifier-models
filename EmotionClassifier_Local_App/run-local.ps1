@@ -2,6 +2,8 @@ param(
     [int]$Port = 4173,
     [string]$Python = "",
     [string]$ModelDirectory = "",
+    [ValidateSet("classic", "extension")]
+    [string]$WebApp = "classic",
     [switch]$Foreground
 )
 
@@ -15,7 +17,7 @@ if ([string]::IsNullOrWhiteSpace($Python)) {
         $Python = Join-Path $appRoot ".venv/Scripts/python.exe"
     } else {
         $resolved = Get-Command python -ErrorAction SilentlyContinue
-        if (-not $resolved) { throw "Python 3.9 or newer is required. Install the packages in local_runtime/requirements.txt first." }
+        if (-not $resolved) { throw "Python 3.11 or newer is required. Install the packages in local_runtime/requirements.txt first." }
         $Python = $resolved.Source
     }
 }
@@ -23,11 +25,6 @@ if ([string]::IsNullOrWhiteSpace($Python)) {
 if (-not [string]::IsNullOrWhiteSpace($ModelDirectory)) {
     $env:EMOTION_CLASSIFIER_MODEL_DIR = [IO.Path]::GetFullPath($ModelDirectory)
 }
-$effectiveModelRoot = if (-not [string]::IsNullOrWhiteSpace($ModelDirectory)) { $ModelDirectory } elseif (-not [string]::IsNullOrWhiteSpace($env:EMOTION_CLASSIFIER_MODEL_DIR)) { $env:EMOTION_CLASSIFIER_MODEL_DIR } else { Join-Path $appRoot "models" }
-$instanceIdentity = "{0}`n{1}" -f ([IO.Path]::GetFullPath($appRoot).ToLowerInvariant()), ([IO.Path]::GetFullPath($effectiveModelRoot).ToLowerInvariant())
-$instanceHasher = [Security.Cryptography.SHA256]::Create()
-try { $expectedInstanceKey = [BitConverter]::ToString($instanceHasher.ComputeHash([Text.Encoding]::UTF8.GetBytes($instanceIdentity))).Replace("-", "").ToLowerInvariant().Substring(0, 20) }
-finally { $instanceHasher.Dispose() }
 $env:PORT = "$Port"
 $env:HOST = "127.0.0.1"
 $env:HF_HUB_OFFLINE = "1"
@@ -38,14 +35,26 @@ $env:OMP_NUM_THREADS = "1"
 $env:MKL_NUM_THREADS = "1"
 $env:NUMEXPR_NUM_THREADS = "1"
 
-$url = "http://127.0.0.1:$Port/"
-try {
-    $existing = Invoke-RestMethod -Uri "$url/api/health" -TimeoutSec 2
-    if ($existing.status -eq "ok" -and $existing.service -eq "Local emotion-classification service" -and $existing.instanceKey -eq $expectedInstanceKey) {
-        Write-Host "The local model service is already running: $url"
-        exit 0
-    }
-} catch { }
+$origin = "http://127.0.0.1:$Port"
+$url = "$origin/$($WebApp.ToLowerInvariant())/"
+$runtimeRoot = Split-Path -Parent $entryPoint
+$expectedInstanceKey = & $Python (Join-Path $runtimeRoot "cli_probe.py") instance-key $runtimeRoot
+if ($LASTEXITCODE -ne 0 -or $expectedInstanceKey -notmatch '^[0-9a-f]{20}$') {
+    throw "Could not identify the local inference service with the selected Python."
+}
+
+function Test-AppHealth {
+    try {
+        $health = Invoke-RestMethod -Uri "$origin/api/health" -TimeoutSec 2
+        return ($health.status -eq "ok" -and $health.service -eq "Local emotion-classification service" -and
+                $health.instanceKey -eq $expectedInstanceKey -and $health.webApps -contains $WebApp)
+    } catch { return $false }
+}
+
+if (Test-AppHealth) {
+    Write-Host "The local model service is already running: $url"
+    return
+}
 
 $portProbe = [Net.Sockets.TcpListener]::new([Net.IPAddress]::Loopback, $Port)
 try {
@@ -67,10 +76,14 @@ New-Item -ItemType Directory -Force -Path $logRoot | Out-Null
 $stdout = Join-Path $logRoot "local-server.stdout.log"
 $stderr = Join-Path $logRoot "local-server.stderr.log"
 $process = Start-Process -FilePath $Python -ArgumentList @("-u", ('"{0}"' -f $entryPoint)) -WorkingDirectory $appRoot -WindowStyle Hidden -RedirectStandardOutput $stdout -RedirectStandardError $stderr -PassThru
-Start-Sleep -Milliseconds 800
-if ($process.HasExited) {
-    $detail = if (Test-Path -LiteralPath $stderr) { Get-Content -LiteralPath $stderr -Raw } else { "" }
-    throw "The local server exited during startup. $detail"
+$deadline = [DateTime]::UtcNow.AddSeconds(15)
+while (-not $process.HasExited -and [DateTime]::UtcNow -lt $deadline) {
+    if (Test-AppHealth) {
+        Write-Host "Local emotion-classification service is running: $url"
+        return
+    }
+    Start-Sleep -Milliseconds 200
 }
-Write-Host "Local emotion-classification service is running: $url"
-Write-Host "Installed model packs are detected at startup; see the Test results tab for missing packs."
+if (-not $process.HasExited) { Stop-Process -InputObject $process -ErrorAction SilentlyContinue }
+$detail = if (Test-Path -LiteralPath $stderr) { Get-Content -LiteralPath $stderr -Tail 10 | Out-String } else { "" }
+throw "The local server did not start with the selected Web App. See $stderr`n$detail"

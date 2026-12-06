@@ -208,6 +208,15 @@ $script:EnglishText = [ordered]@{
     "个入口已就绪" = " model entries ready"
     "模型目录" = "Model directory"
     "启动本地 App" = "Start the local app"
+    "选择网页界面" = "Choose a Web App"
+    "经典版 · 轻量情绪分类界面（默认）" = "Classic Web App · Lightweight classification (default)"
+    "扩展版 · 决策路径、研究图表与架构展示" = "Extension Web App · Decision path, research charts, and architecture"
+    "网页界面编号 [回车 = 经典版，Q = 返回]" = "Web App [Enter = Classic, Q = Back]"
+    "如需体验 94.60% 模型，请在模型菜单安装扩展包。研究界面也可使用已安装的其他模型。" = "Install the 94.60% extension from the model menu to try it. The research interface also works with other installed models."
+    "界面文件缺失；请完整解压 App ZIP。" = "Web App files are missing. Extract the complete App ZIP."
+    "另一窗口仍在启动本地服务，请稍后重试。" = "Another window is starting the local service. Please try again shortly."
+    "已复用本地推理服务。" = "Reused the local inference service."
+    "网页界面" = "Web App"
     "绑定本机模型的绝对路径（不复制权重）" = "Use an absolute path to a local model (no weight copies)"
     "下载模型（GitHub Release / npm）" = "Download models (GitHub Release / npm)"
     "使用随包经典模型（B1 / B2 / M3 / M4）" = "Use bundled classical models (B1 / B2 / M3 / M4)"
@@ -1247,75 +1256,101 @@ function Test-Port([int]$Port) {
     finally { if ($started) { $probe.Stop() } }
 }
 
-function Get-ServiceInstanceKey {
-    $identity = "{0}`n{1}" -f ([IO.Path]::GetFullPath($appRoot).ToLowerInvariant()), ([IO.Path]::GetFullPath($script:ModelRoot).ToLowerInvariant())
-    $sha = [Security.Cryptography.SHA256]::Create()
-    try { return [BitConverter]::ToString($sha.ComputeHash([Text.Encoding]::UTF8.GetBytes($identity))).Replace("-", "").ToLowerInvariant().Substring(0, 20) }
-    finally { $sha.Dispose() }
+function Select-WebApp([switch]$PreviewMenu) {
+    Write-Host ""
+    Write-Host "  选择网页界面" -ForegroundColor Cyan
+    Write-Host "  [1] 经典版 · 轻量情绪分类界面（默认）" -ForegroundColor White
+    Write-Host "  [2] 扩展版 · 决策路径、研究图表与架构展示" -ForegroundColor White
+    if ($PreviewMenu) { return }
+    switch (Read-Menu "网页界面编号 [回车 = 经典版，Q = 返回]" @("", "1", "2", "q")) {
+        "2" { return "extension" }
+        "q" { return "" }
+        default { return "classic" }
+    }
 }
 
-function Stop-PreviousLocalServer([int]$Port) {
+function Get-LocalServerProcess([int]$Port) {
     $listeners = @(Get-NetTCPConnection -LocalPort $Port -State Listen -ErrorAction SilentlyContinue |
         Select-Object -ExpandProperty OwningProcess -Unique)
-    if ($listeners.Count -eq 0) { throw "A previous local model server is responding on port $Port, but its process could not be identified safely. Close that server window and rerun initialization." }
-    $stopped = $false
-    foreach ($processId in $listeners) {
-        $processInfo = Get-CimInstance Win32_Process -Filter "ProcessId = $processId" -ErrorAction SilentlyContinue
-        if (-not $processInfo -or [string]$processInfo.CommandLine -notmatch '(?i)local_runtime[\\/]server\.py') {
-            throw "Port $Port is serving the local app, but its owner could not be verified as this app's Python server. Stop it manually before continuing."
-        }
-        Stop-Process -Id ([int]$processId) -Force -ErrorAction Stop
-        $stopped = $true
+    if ($listeners.Count -ne 1) { return }
+    $processInfo = Get-CimInstance Win32_Process -Filter "ProcessId = $($listeners[0])" -ErrorAction SilentlyContinue
+    $serverPath = (Join-Path $runtimeRoot "server.py").Replace('/', '\')
+    $commandLine = ([string]$processInfo.CommandLine).Replace('/', '\')
+    if ($commandLine -match ('(?:^|\s)"?' + [regex]::Escape($serverPath) + '"?(?:\s|$)')) {
+        return Get-Process -Id $listeners[0] -ErrorAction SilentlyContinue
     }
-    if (-not $stopped) { throw "Could not stop the previous local model server on port $Port." }
-    for ($attempt = 0; $attempt -lt 30 -and -not (Test-Port $Port); $attempt++) { Start-Sleep -Milliseconds 200 }
-    if (-not (Test-Port $Port)) { throw "The previous local server still holds port $Port. Close it and retry." }
 }
 
-function Start-LocalApp($Models) {
-    $ready = @($Models | Where-Object ready)
-    if ($ready.Count -eq 0) { Write-Host "  没有可运行的模型，请先绑定或安装模型。" -ForegroundColor Yellow; return $false }
-    $expectedKey = Get-ServiceInstanceKey
+function Ensure-LocalApp([string]$WebApp) {
+    $env:EMOTION_CLASSIFIER_MODEL_DIR = $script:ModelRoot
+    $env:EMOTION_CLASSIFIER_MODEL_PATHS_FILE = $pathConfig
+    $expectedKey = Invoke-Python @((Join-Path $runtimeRoot "cli_probe.py"), "instance-key", $runtimeRoot)
+    if ($LASTEXITCODE -ne 0 -or $expectedKey -notmatch '^[0-9a-f]{20}$') {
+        throw "Could not identify the local inference service with the selected Python."
+    }
     $port = $null
-    $reuse = $false
+    $firstFree = $null
+    $previous = $null
+    $previousPort = $null
     for ($candidatePort = 4173; $candidatePort -lt 4200; $candidatePort++) {
-        if (Test-Port $candidatePort) { $port = $candidatePort; break }
+        if (Test-Port $candidatePort) {
+            if ($null -eq $firstFree) { $firstFree = $candidatePort }
+            continue
+        }
         try { $health = Invoke-RestMethod -Uri "http://127.0.0.1:$candidatePort/api/health" -TimeoutSec 1 }
         catch { continue }
         $legacyService = [string]$health.service -match '^[A-Za-z0-9_-]+ local model inference$'
         if ($health.status -ne "ok" -or ($health.service -ne "Local emotion-classification service" -and -not $legacyService)) { continue }
-        if ($health.serviceVersion -eq "1.1.0" -and $health.instanceKey -eq $expectedKey) {
-            $port = $candidatePort
-            $reuse = $true
-            break
+        if ($health.instanceKey -eq $expectedKey -and $health.webApps -contains $WebApp) {
+            Write-Host "  已复用本地推理服务。" -ForegroundColor DarkCyan
+            return $candidatePort
         }
+        if ($null -eq $previous) {
+            $previous = Get-LocalServerProcess $candidatePort
+            if ($previous) { $previousPort = $candidatePort }
+        }
+    }
+    if ($previous) {
         Write-Host "  检测到旧的本地模型进程，正在安全重启以应用当前模型与配置……" -ForegroundColor DarkYellow
-        Stop-PreviousLocalServer $candidatePort
-        $port = $candidatePort
-        break
+        Stop-Process -InputObject $previous -Force -ErrorAction Stop
+        for ($attempt = 0; $attempt -lt 30 -and -not (Test-Port $previousPort); $attempt++) { Start-Sleep -Milliseconds 200 }
+        if (-not (Test-Port $previousPort)) { throw "The previous local server still holds port $previousPort. Close it and retry." }
+        $port = $previousPort
+    } else {
+        $port = $firstFree
     }
     if ($null -eq $port) { throw "4173–4199 均被占用，请关闭其他本地服务后重试。" }
-    $url = "http://127.0.0.1:$port/"
-    $env:EMOTION_CLASSIFIER_MODEL_DIR = $script:ModelRoot
-    $env:EMOTION_CLASSIFIER_MODEL_PATHS_FILE = $pathConfig
-    $env:EMOTION_CLASSIFIER_APP_ROOT = $appRoot
-    Write-Host ""
-    if (-not $reuse) {
-        Write-Host "  正在启动 localhost 推理服务……" -ForegroundColor Cyan
-        & (Join-Path $appRoot "run-local.ps1") -Python $script:PythonRunPath -ModelDirectory $script:ModelRoot -Port $port
-    } else { Write-Host "  已复用当前模型目录对应的本地服务，不会再启动重复进程。" -ForegroundColor DarkCyan }
-    $healthy = $false
-    for ($attempt = 0; $attempt -lt 16; $attempt++) {
-        try {
-            $health = Invoke-RestMethod -Uri "http://127.0.0.1:$port/api/health" -TimeoutSec 2
-            if ($health.status -eq "ok") { $healthy = $true; break }
-        } catch { Start-Sleep -Milliseconds 350 }
+    Write-Host "  正在启动 localhost 推理服务……" -ForegroundColor Cyan
+    & (Join-Path $appRoot "run-local.ps1") -Python $script:PythonRunPath -ModelDirectory $script:ModelRoot -Port $port -WebApp $WebApp
+    return $port
+}
+
+function Start-LocalApp($Models, [string]$WebApp) {
+    if ($WebApp -eq "extension" -and -not ($Models | Where-Object { $_.id -eq "extension_9460" -and $_.ready })) {
+        Write-Host "  如需体验 94.60% 模型，请在模型菜单安装扩展包。研究界面也可使用已安装的其他模型。" -ForegroundColor Yellow
     }
-    if (-not $healthy) { throw "本地服务未通过健康检查；请查看 logs 文件夹。" }
+    $pageRelativePath = if ($WebApp -eq "classic") { "classic_webapp/index.html" } else { "index.html" }
+    if (-not (Test-Path -LiteralPath (Join-Path $runtimeRoot $pageRelativePath) -PathType Leaf)) {
+        throw "界面文件缺失；请完整解压 App ZIP。"
+    }
+    $mutex = [Threading.Mutex]::new($false, "Local\EmotionClassifierLauncher")
+    $locked = $false
+    try {
+        try { $locked = $mutex.WaitOne(20000) }
+        catch [Threading.AbandonedMutexException] { $locked = $true }
+        if (-not $locked) { throw "另一窗口仍在启动本地服务，请稍后重试。" }
+        $port = Ensure-LocalApp $WebApp
+    } finally {
+        if ($locked) { $mutex.ReleaseMutex() }
+        $mutex.Dispose()
+    }
+    $url = "http://127.0.0.1:$port/$WebApp/"
     $health = Invoke-RestMethod -Uri "http://127.0.0.1:$port/api/health" -TimeoutSec 3
+    $webAppName = if ($WebApp -eq "classic") { "Classic Web App" } else { "Extension Web App" }
     Write-Host ""
     Write-Host "  ╭────────────────────────────────────────────────────────────────────╮" -ForegroundColor Green
     Write-SuccessRow "✓ 初始化成功"
+    Write-SuccessRow "网页界面  $webAppName"
     Write-SuccessRow ("本地端口  {0}" -f $url)
     Write-SuccessRow ("可用模型  {0} / {1}" -f $health.availableModels, $health.totalModels)
     Write-Host "  ╰────────────────────────────────────────────────────────────────────╯" -ForegroundColor Green
@@ -1393,6 +1428,7 @@ try {
         Show-Models $models
         Write-Host "  [预览模式] 以下仅展示菜单；未下载、解压、绑定或启动任何服务。" -ForegroundColor DarkYellow
         Show-Menu $models -PreviewMenu | Out-Null
+        Select-WebApp -PreviewMenu
         exit 0
     }
 
@@ -1403,7 +1439,13 @@ try {
         try {
             if ($models.Count -and ($models | Where-Object ready).Count -gt 0) {
                 switch ($choice) {
-                    "1" { Write-Step "4/4" "启动本地端口"; if (Start-LocalApp $models) { exit 0 } }
+                    "1" {
+                        $webApp = Select-WebApp
+                        if ($webApp) {
+                            Write-Step "4/4" "启动本地端口"
+                            if (Start-LocalApp $models $webApp) { exit 0 }
+                        }
+                    }
                     "2" { Add-LocalPath $models }
                     "3" { Add-DownloadedBundle }
                     "4" { Add-AllGitHubBundles }

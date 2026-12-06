@@ -37,6 +37,7 @@ def main():
              and path.resolve() != archive_path.resolve()]
     manifest = {"root": root.name, "bundle": archive_path.name,
                 "large_model_weights_included": False, "bundled_classic_model_pack": True,
+                "web_apps": {"default": "classic", "routes": {"classic": "/classic/", "extension": "/extension/"}},
                 "files": [{"file": path.relative_to(root).as_posix(),
                            "bytes": path.stat().st_size, "sha256": sha256(path)} for path in sorted(files)]}
     manifest_path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
