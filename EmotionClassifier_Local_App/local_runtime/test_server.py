@@ -77,7 +77,7 @@ class LocalServerTests(unittest.TestCase):
         self.assertEqual(table["testRows"], 2000)
         self.assertEqual(sum(row["id"] == "bert" for row in table["models"]), 1)
         self.assertEqual(next(row for row in table["models"] if row["id"] == "bert")["split"], "validation")
-        self.assertIn("official test split", table["scope"])
+        self.assertRegex(table["scope"], r"(?i)official.*2,000-example test split")
 
     def test_c5_alias_is_one_roberta_base_model(self):
         c3_path = next(row["path"] for row in server.MODELS if row["id"] == "c5")

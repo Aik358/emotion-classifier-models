@@ -132,6 +132,13 @@ def benchmark():
     return json.loads((RUNTIME_ROOT / "benchmark.json").read_text(encoding="utf-8"))
 
 
+def research():
+    path = RUNTIME_ROOT / "research.json"
+    if not path.is_file():
+        raise FileNotFoundError("The research summary file is missing from this package.")
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
 def file_for(model: dict) -> Path:
     overridden = model_override_paths().get(model["id"])
     if overridden is not None:
@@ -292,9 +299,13 @@ def predict(model_id: str, text: str):
                 "label": best, "confidence": values[best], "probabilities": values,
                 "model": model_id, "modelName": row["name"], "runtime": "cpu",
                 "inferenceMs": (time.perf_counter() - started) * 1000,
+                "trace": {"kind": "single", "stages": [{
+                    "id": model_id, "name": row["name"], "label": best, "probabilities": values,
+                }]},
             }
 
     import torch
+    trace = None
     with _lock, torch.inference_mode():
         engine = _ensure_engine(model_id)
         started = time.perf_counter()
@@ -303,7 +314,8 @@ def predict(model_id: str, text: str):
             vector = engine["model"].predict_proba([text])[0]
         elif engine["kind"] == "extension":
             from extension_runtime import predict_extension
-            vector = predict_extension(engine, text)
+            trace = {"kind": "extension"}
+            vector = predict_extension(engine, text, trace)
         else:
             token_text = ("query: " if model_id in ("e1", "teacher_e5") else "") + text
             tokenized = engine["tokenizer"]([token_text], truncation=True, max_length=engine["max_length"], return_tensors="pt")
@@ -330,10 +342,15 @@ def predict(model_id: str, text: str):
         class_ids = tuple(int(value) for value in (engine["model"].classes_ if engine["kind"] == "sklearn" else range(len(LABELS))))
         values = {LABELS[class_id]: float(vector[index]) for index, class_id in enumerate(class_ids)}
         best = max(values, key=values.get)
+        if trace is None:
+            trace = {"kind": "single", "stages": [{
+                "id": model_id, "name": row["name"], "label": best, "probabilities": values,
+            }]}
         return {
             "label": best, "confidence": values[best], "probabilities": values,
             "model": model_id, "modelName": row["name"], "runtime": str(device),
             "inferenceMs": (time.perf_counter() - started) * 1000,
+            "trace": trace,
         }
 
 
@@ -431,7 +448,7 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Content-Length", str(len(data)))
         self.send_header("Cache-Control", "no-store")
         self.send_header("X-Content-Type-Options", "nosniff")
-        self.send_header("Content-Security-Policy", "default-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; script-src 'self'; connect-src 'self'; img-src 'self' data:; base-uri 'none'; frame-ancestors 'none'")
+        self.send_header("Content-Security-Policy", "default-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; script-src 'self'; connect-src 'self'; img-src 'self' data:; base-uri 'none'; frame-ancestors 'none'")
         self.end_headers()
         self.wfile.write(data)
 
@@ -449,6 +466,27 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(200, (RUNTIME_ROOT / "index.html").read_bytes(), "text/html; charset=utf-8")
         if route == "/app.js":
             return self._send(200, (RUNTIME_ROOT / "app.js").read_bytes(), "text/javascript; charset=utf-8")
+        if route == "/viz.js":
+            return self._send(200, (RUNTIME_ROOT / "viz.js").read_bytes(), "text/javascript; charset=utf-8")
+        if route == "/styles.css":
+            return self._send(200, (RUNTIME_ROOT / "styles.css").read_bytes(), "text/css; charset=utf-8")
+        if route in ("/research.json", "/api/research"):
+            try:
+                return self._json(200, research())
+            except (FileNotFoundError, json.JSONDecodeError):
+                return self._json(404, {"error": "Research summary unavailable."})
+        if route.startswith("/assets/"):
+            asset = (RUNTIME_ROOT / route.lstrip("/")).resolve()
+            allowed_root = (RUNTIME_ROOT / "assets").resolve()
+            if not asset.is_relative_to(allowed_root) or not asset.is_file():
+                return self._json(404, {"error": "Not found."})
+            content_type = {
+                ".woff2": "font/woff2", ".svg": "image/svg+xml", ".png": "image/png",
+                ".json": "application/json; charset=utf-8",
+            }.get(asset.suffix.lower())
+            if content_type is None:
+                return self._json(404, {"error": "Not found."})
+            return self._send(200, asset.read_bytes(), content_type)
         if route == "/api/health":
             available = [model for model in MODELS if is_ready(model)]
             try:

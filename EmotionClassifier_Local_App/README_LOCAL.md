@@ -4,6 +4,8 @@ This package runs text-emotion predictions locally. The browser interface connec
 
 ## Start
 
+The interface is self-contained: fonts, styles, and scripts ship with the app, so the browser view works without internet access.
+
 1. Extract the app ZIP, then double-click `Initialize-Local.bat`.
 2. Choose English or Simplified Chinese. The initializer scans installed Python interpreters and marks environments whose dependencies already match. It requires Python 3.11 or later.
 3. If needed, it creates an isolated runtime under `%LOCALAPPDATA%\EmotionClassifier\runtimes`. This runtime does not alter the selected system Python. An interrupted pip installation is repaired in that isolated folder.

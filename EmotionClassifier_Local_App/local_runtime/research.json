@@ -1,0 +1,490 @@
+{
+ "schema": 1,
+ "dataset": {
+  "name": "dair-ai/emotion",
+  "revision": "cab853a1dbdf4c42c2b3ef2173804746df8825fe",
+  "testRows": 2000,
+  "labels": [
+   "sadness",
+   "joy",
+   "love",
+   "anger",
+   "fear",
+   "surprise"
+  ]
+ },
+ "final": {
+  "accuracy": 0.946,
+  "macroF1": 0.9110720335665694,
+  "macroPrecision": 0.9143760773181265,
+  "macroRecall": 0.9086979207799404,
+  "correct": 1892,
+  "errors": 108,
+  "total": 2000,
+  "wilson": [
+   0.9352121487009426,
+   0.9550778451241797
+  ],
+  "perClass": [
+   {
+    "label": 0,
+    "emotion": "sadness",
+    "precision": 0.966044142614601,
+    "recall": 0.9793459552495697,
+    "f1": 0.9726495726495726,
+    "support": 581
+   },
+   {
+    "label": 1,
+    "emotion": "joy",
+    "precision": 0.9723032069970845,
+    "recall": 0.9597122302158273,
+    "f1": 0.9659666908037654,
+    "support": 695
+   },
+   {
+    "label": 2,
+    "emotion": "love",
+    "precision": 0.8579881656804734,
+    "recall": 0.9119496855345912,
+    "f1": 0.8841463414634146,
+    "support": 159
+   },
+   {
+    "label": 3,
+    "emotion": "anger",
+    "precision": 0.9384057971014492,
+    "recall": 0.9418181818181818,
+    "f1": 0.9401088929219601,
+    "support": 275
+   },
+   {
+    "label": 4,
+    "emotion": "fear",
+    "precision": 0.9181818181818182,
+    "recall": 0.9017857142857143,
+    "f1": 0.9099099099099099,
+    "support": 224
+   },
+   {
+    "label": 5,
+    "emotion": "surprise",
+    "precision": 0.8333333333333334,
+    "recall": 0.7575757575757576,
+    "f1": 0.7936507936507936,
+    "support": 66
+   }
+  ],
+  "confusionMatrix": [
+   [
+    569,
+    2,
+    0,
+    8,
+    2,
+    0
+   ],
+   [
+    1,
+    667,
+    24,
+    1,
+    0,
+    2
+   ],
+   [
+    0,
+    14,
+    145,
+    0,
+    0,
+    0
+   ],
+   [
+    11,
+    1,
+    0,
+    259,
+    4,
+    0
+   ],
+   [
+    6,
+    0,
+    0,
+    8,
+    202,
+    8
+   ],
+   [
+    2,
+    2,
+    0,
+    0,
+    12,
+    50
+   ]
+  ]
+ },
+ "fusion": {
+  "seedWeights": [
+   0.4029698490329492,
+   0.32379145299830225,
+   0.27323869796874856
+  ],
+  "c6Weight": 0.15610342477303527,
+  "gate": {
+   "base_margin_multiplier": 1.0,
+   "threshold": 1.5
+  },
+  "pairs": [
+   [
+    "fear",
+    "surprise"
+   ],
+   [
+    "joy",
+    "surprise"
+   ],
+   [
+    "joy",
+    "love"
+   ]
+  ],
+  "seeds": [
+   13,
+   42,
+   2026
+  ]
+ },
+ "progression": [
+  {
+   "id": "c6",
+   "accuracy": 0.9355,
+   "macroF1": 0.8924565195,
+   "correct": 1871,
+   "role": "reference"
+  },
+  {
+   "id": "pool_equal",
+   "accuracy": 0.9415,
+   "macroF1": 0.897,
+   "correct": 1883,
+   "role": "path"
+  },
+  {
+   "id": "pool_weighted",
+   "accuracy": 0.9425,
+   "macroF1": 0.8982,
+   "correct": 1885,
+   "role": "path"
+  },
+  {
+   "id": "pool_e5",
+   "accuracy": 0.944,
+   "macroF1": 0.9031,
+   "correct": 1888,
+   "role": "path"
+  },
+  {
+   "id": "final",
+   "accuracy": 0.946,
+   "macroF1": 0.9110720335665694,
+   "correct": 1892,
+   "role": "final"
+  }
+ ],
+ "training": {
+  "e1": {
+   "updates": [
+    {
+     "update": 100,
+     "epoch": 1,
+     "loss": 1.74852
+    },
+    {
+     "update": 200,
+     "epoch": 1,
+     "loss": 1.38295
+    },
+    {
+     "update": 300,
+     "epoch": 1,
+     "loss": 1.09718
+    },
+    {
+     "update": 400,
+     "epoch": 1,
+     "loss": 0.87503
+    },
+    {
+     "update": 500,
+     "epoch": 1,
+     "loss": 0.70183
+    },
+    {
+     "update": 600,
+     "epoch": 2,
+     "loss": 0.52872
+    },
+    {
+     "update": 700,
+     "epoch": 2,
+     "loss": 0.43192
+    },
+    {
+     "update": 800,
+     "epoch": 2,
+     "loss": 0.40564
+    },
+    {
+     "update": 900,
+     "epoch": 2,
+     "loss": 0.3413
+    },
+    {
+     "update": 1000,
+     "epoch": 2,
+     "loss": 0.30852
+    },
+    {
+     "update": 1100,
+     "epoch": 3,
+     "loss": 0.27651
+    },
+    {
+     "update": 1200,
+     "epoch": 3,
+     "loss": 0.26204
+    },
+    {
+     "update": 1300,
+     "epoch": 3,
+     "loss": 0.25375
+    },
+    {
+     "update": 1400,
+     "epoch": 3,
+     "loss": 0.25551
+    },
+    {
+     "update": 1500,
+     "epoch": 3,
+     "loss": 0.25978
+    }
+   ],
+   "epochMeans": [
+    {
+     "epoch": 1,
+     "loss": 1.1611
+    },
+    {
+     "epoch": 2,
+     "loss": 0.40322
+    },
+    {
+     "epoch": 3,
+     "loss": 0.26152
+    }
+   ]
+  },
+  "c6": {
+   "epochMeans": [
+    {
+     "epoch": 1,
+     "loss": 0.8242
+    },
+    {
+     "epoch": 2,
+     "loss": 0.3912
+    },
+    {
+     "epoch": 3,
+     "loss": 0.3435
+    }
+   ]
+  },
+  "seeds": {
+   "13": [
+    {
+     "stage": "supplement",
+     "rows": 120000,
+     "loss": 0.13973286747932434
+    },
+    {
+     "stage": "official_train",
+     "rows": 15961,
+     "loss": 0.1773909479379654
+    }
+   ],
+   "42": [
+    {
+     "stage": "supplement",
+     "rows": 120000,
+     "loss": 0.1527203619480133
+    },
+    {
+     "stage": "official_train",
+     "rows": 15961,
+     "loss": 0.18038183450698853
+    }
+   ],
+   "2026": [
+    {
+     "stage": "supplement",
+     "rows": 120000,
+     "loss": 0.14988717436790466
+    },
+    {
+     "stage": "official_train",
+     "rows": 15961,
+     "loss": 0.18413381278514862
+    }
+   ]
+  },
+  "c6Transfer": [
+   {
+    "stage": "supplement",
+    "rows": 120000,
+    "loss": [
+     0.037811122834682465
+    ]
+   },
+   {
+    "stage": "official_train",
+    "rows": 15961,
+    "loss": [
+     0.09271244704723358,
+     0.0791952982544899
+    ]
+   }
+  ],
+  "e5Reranker": {
+   "loss": [
+    0.21990935504436493,
+    0.12226661294698715
+   ],
+   "pairs": [
+    "fear / surprise",
+    "joy / surprise",
+    "joy / love"
+   ],
+   "trainableParameters": 3598337
+  },
+  "c6TransferTrainable": 101825542
+ },
+ "errors": {
+  "total": 108,
+  "scope": "108 official 94.60% residual errors; post-hoc LLM review",
+  "support": {
+   "insufficient": 59,
+   "other_emotion": 11,
+   "prediction_supported": 20,
+   "source_supported": 12,
+   "both_plausible": 6
+  },
+  "coverage": {
+   "unserved": 44,
+   "eligible": 60,
+   "residual_outside": 2,
+   "reranker_harm": 2
+  },
+  "pairs": [
+   {
+    "true": "joy",
+    "predicted": "love",
+    "count": 24
+   },
+   {
+    "true": "love",
+    "predicted": "joy",
+    "count": 14
+   },
+   {
+    "true": "surprise",
+    "predicted": "fear",
+    "count": 12
+   },
+   {
+    "true": "anger",
+    "predicted": "sadness",
+    "count": 11
+   },
+   {
+    "true": "fear",
+    "predicted": "anger",
+    "count": 8
+   },
+   {
+    "true": "fear",
+    "predicted": "surprise",
+    "count": 8
+   },
+   {
+    "true": "sadness",
+    "predicted": "anger",
+    "count": 8
+   },
+   {
+    "true": "fear",
+    "predicted": "sadness",
+    "count": 6
+   },
+   {
+    "true": "anger",
+    "predicted": "fear",
+    "count": 4
+   },
+   {
+    "true": "joy",
+    "predicted": "surprise",
+    "count": 2
+   },
+   {
+    "true": "surprise",
+    "predicted": "sadness",
+    "count": 2
+   },
+   {
+    "true": "sadness",
+    "predicted": "fear",
+    "count": 2
+   },
+   {
+    "true": "sadness",
+    "predicted": "joy",
+    "count": 2
+   },
+   {
+    "true": "surprise",
+    "predicted": "joy",
+    "count": 2
+   },
+   {
+    "true": "joy",
+    "predicted": "anger",
+    "count": 1
+   },
+   {
+    "true": "anger",
+    "predicted": "joy",
+    "count": 1
+   },
+   {
+    "true": "joy",
+    "predicted": "sadness",
+    "count": 1
+   }
+  ],
+  "category": {
+   "SCOPE": 11,
+   "DISTRESS": 22,
+   "STATE": 13,
+   "CONTEXT": 15,
+   "REL": 16,
+   "EVENT": 6,
+   "DISCOURSE": 12,
+   "EXPERIENCER": 13
+  }
+ }
+}

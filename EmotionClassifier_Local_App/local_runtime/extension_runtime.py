@@ -4,6 +4,7 @@ from __future__ import annotations
 import gc
 import hashlib
 import json
+import time
 from pathlib import Path
 
 import numpy as np
@@ -153,32 +154,77 @@ def _reranker_evidence(engine: dict, text: str, first: str, second: str) -> floa
     return (directions[0] + directions[1]) / 2.0
 
 
+def _probability_map(vector) -> dict:
+    return {label: float(vector[index]) for index, label in enumerate(LABELS)}
+
+
 @torch.inference_mode()
-def predict_extension(engine: dict, text: str) -> np.ndarray:
+def predict_extension(engine: dict, text: str, trace: dict | None = None) -> np.ndarray:
     device = engine["device"]
-    member_probs = np.stack([_model_probs(model, engine["tokenizer"], text, device)
-                             for model in engine["members"]])
+    member_vectors = []
+    member_ms = []
+    for model in engine["members"]:
+        started = time.perf_counter()
+        member_vectors.append(_model_probs(model, engine["tokenizer"], text, device))
+        member_ms.append((time.perf_counter() - started) * 1000)
+    member_probs = np.stack(member_vectors)
     log_scores = np.einsum("s,sc->c", engine["weights"],
                            np.log(np.clip(member_probs, 1e-12, 1.0)))
     log_scores -= np.logaddexp.reduce(log_scores)
 
+    started = time.perf_counter()
     c6_probs = _model_probs(engine["c6"], engine["tokenizer"], text, device)
+    c6_ms = (time.perf_counter() - started) * 1000
     c6_log = np.log(np.clip(c6_probs, 1e-12, 1.0))
     combined = log_scores * (1.0 - engine["c6_weight"]) + c6_log * engine["c6_weight"]
     combined -= np.logaddexp.reduce(combined)
+    pre_rerank = np.exp(combined).astype(np.float64)
 
     top = np.argsort(-combined, kind="stable")[:2]
     a, b = int(top[0]), int(top[1])
-    if tuple(sorted((a, b))) in PAIR_IDS:
+    eligible = tuple(sorted((a, b))) in PAIR_IDS
+    evidence = None
+    evidence_ms = None
+    gate = engine["gate"]
+    gap = float(combined[a] - combined[b])
+    decision = "not-eligible"
+    if eligible:
+        started = time.perf_counter()
         evidence = _reranker_evidence(engine, text, LABELS[a], LABELS[b])
-        gate = engine["gate"]
-        gap = float(combined[a] - combined[b])
+        evidence_ms = (time.perf_counter() - started) * 1000
         shift = evidence - float(gate["threshold"]) + (1.0 - float(gate["base_margin_multiplier"])) * gap
         combined[a] -= shift / 2.0
         combined[b] += shift / 2.0
         combined -= np.logaddexp.reduce(combined)
+        decision = "switched" if int(np.argmax(combined)) != a else "kept"
 
-    return np.exp(combined).astype(np.float64)
+    result = np.exp(combined).astype(np.float64)
+    if trace is not None:
+        pool = np.exp(log_scores)
+        trace.update({
+            "kind": "extension",
+            "members": [{
+                "id": f"seed_{seed}", "seed": seed, "weight": float(engine["weights"][index]),
+                "label": LABELS[int(np.argmax(vector))], "probabilities": _probability_map(vector),
+                "inferenceMs": member_ms[index],
+            } for index, (seed, vector) in enumerate(zip(SEEDS, member_vectors))],
+            "pool": {"label": LABELS[int(np.argmax(pool))], "probabilities": _probability_map(pool)},
+            "c6Transfer": {
+                "id": "c6_transfer", "weight": float(engine["c6_weight"]),
+                "label": LABELS[int(np.argmax(c6_probs))], "probabilities": _probability_map(c6_probs),
+                "inferenceMs": c6_ms,
+            },
+            "fused": {"label": LABELS[a], "probabilities": _probability_map(pre_rerank)},
+            "topTwo": [LABELS[a], LABELS[b]],
+            "pairEligible": bool(eligible),
+            "baseLogGap": gap,
+            "evidence": evidence,
+            "evidenceMs": evidence_ms,
+            "threshold": float(gate["threshold"]),
+            "decision": decision,
+            "final": {"label": LABELS[int(np.argmax(result))], "probabilities": _probability_map(result)},
+        })
+    return result
 
 
 def unload_extension(engine: dict) -> None:

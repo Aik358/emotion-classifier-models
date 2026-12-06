@@ -13,3 +13,13 @@ The initializer can install the 94.60% extension and its exact C6/E1 base checkp
 The extension combines three independently trained RoBERTa-base classifiers, a C6-derived upper-layer transfer branch, and a selective Multilingual E5 pair reranker. It reached **94.60% accuracy and 91.11% macro-F1** on the official 2,000-row test split. The app presents this as the project's test evaluation.
 
 The browser displays aggregate metrics only; this package does not contain data rows, test labels, or per-example predictions. Optional provider responses use a key supplied by the user and do not change local classifier predictions.
+
+## Interface
+
+The browser interface runs entirely on this computer and works offline.
+
+- **Analyze**: pick an installed checkpoint, enter a sentence, and read the six class probabilities.
+- **Decision path**: after a prediction the app shows how the answer was produced. For the 94.60% extension this includes each branch, the fusion weights, and the reranking gate decision.
+- **Research**: accuracy progression, per-class scores, saved training losses, the confusion matrix, and the residual-error analysis.
+- **Architecture**: a draggable 3D view of the encoder stacks, with trained and frozen layers distinguished.
+- English and Simplified Chinese, dark and light themes.

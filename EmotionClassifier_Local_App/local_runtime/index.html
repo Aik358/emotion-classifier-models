@@ -1,135 +1,356 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#f4f6fb">
-  <meta name="description" content="Local six-class text emotion classification with reproducible model packs.">
+  <meta name="theme-color" content="#060914">
+  <meta name="description" content="Local six-class text emotion classification with a 94.60% multi-branch encoder extension.">
   <title>Emotion Classifier</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
-  <style>
-    :root{color-scheme:light;--ink:#152038;--muted:#65708a;--line:#e4e8f0;--paper:#f4f6fb;--surface:#fff;--soft:#f4f6fb;--navy:#152038;--accent:#5968e9;--accent-soft:#eef0ff;--success:#2d9c78;--error:#d25c67;--gold:#f4b942;--teal:#52b7a8;--coral:#f06b5e;--pink:#d879a7;--violet:#9676d4}
-    *{box-sizing:border-box}html{background:var(--paper);scroll-behavior:smooth;-webkit-tap-highlight-color:transparent}body{margin:0;color:var(--ink);background:var(--paper);font-family:"DM Sans","Segoe UI",Arial,sans-serif;font-size:14px;line-height:1.5}button,input,select,textarea{font:inherit}button{cursor:pointer;touch-action:manipulation}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid #aeb6ff;outline-offset:2px}button[disabled]{cursor:not-allowed;opacity:.55}[hidden]{display:none!important}
-    .topbar{height:76px;display:flex;align-items:center;justify-content:space-between;gap:20px;padding:0 clamp(24px,5vw,80px);border-bottom:1px solid rgba(21,32,56,.08);background:rgba(255,255,255,.86)}.brand{display:inline-flex;align-items:center;gap:11px;color:var(--ink);font-size:16px;font-weight:700;text-decoration:none;white-space:nowrap}.brand-mark{display:grid;place-items:center;width:33px;height:33px;border-radius:10px;color:#fff;background:var(--accent);font-family:Consolas,monospace;font-size:11px;font-weight:700}.course-tag,.eyebrow,.section-kicker,.api-link,.shortcut,.model-badge,.metric-row strong{font-family:Consolas,"Courier New",monospace}.course-tag{color:var(--muted);font-size:11px}.top-actions{display:flex;align-items:center;gap:18px}.local-indicator{display:flex;align-items:center;gap:8px;color:var(--success);font-size:12px;font-weight:650;white-space:nowrap}.dot{width:8px;height:8px;flex:0 0 8px;border-radius:50%;background:var(--success);box-shadow:0 0 0 3px #e4f4ed}.results-link{color:var(--accent);font-size:12px;font-weight:650;text-decoration:none;white-space:nowrap}.lang-switch{display:flex;gap:3px;padding:3px;border-radius:8px;background:#edf0fa}.lang-switch button{border:0;border-radius:6px;padding:6px 9px;color:var(--muted);background:transparent;font-size:11px;font-weight:700}.lang-switch button[aria-pressed=true]{color:var(--ink);background:#fff;box-shadow:0 1px 4px #1520381a}
-    .shell{width:min(1120px,calc(100% - 48px));margin:0 auto;padding:72px 0 36px}.hero{max-width:720px}.eyebrow,.section-kicker{color:var(--accent);font-size:12px;font-weight:700;letter-spacing:1px}.hero h1{margin:17px 0 22px;color:var(--navy);font-size:76px;line-height:.99;font-weight:700;letter-spacing:0}.hero h1 em{color:var(--accent);font-style:normal}.hero-copy{max-width:600px;margin:0;color:var(--muted);font-size:20px;line-height:1.5}.metric-row{display:flex;flex-wrap:wrap;gap:34px;margin-top:36px}.metric-row div{display:grid;gap:3px}.metric-row strong{color:var(--navy);font-size:20px}.metric-row span{color:var(--muted);font-size:12px}
-    .panel{border:1px solid var(--line);border-radius:22px;background:rgba(255,255,255,.94);box-shadow:0 18px 45px rgba(47,61,102,.07)}.connect-card{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);align-items:center;gap:28px;margin-top:38px;padding:26px 28px}.connect-copy h2,.section-heading h2,.assistant-card h2,.api-card h2,.results-heading h2{margin:7px 0 0;color:var(--navy);font-size:22px;line-height:1.25}.connect-copy p{margin:11px 0;color:var(--muted);font-size:13px}.provider-url{overflow-wrap:anywhere;color:#8a93a5;font-family:Consolas,monospace;font-size:10px}.connect-form{display:grid;gap:10px}.field-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}.connect-form label,.model-control label{display:grid;gap:5px;color:var(--muted);font-size:11px;font-weight:650}.connect-form input,.connect-form select,.model-select,.assistant-input,.text-input{width:100%;min-width:0;border:1px solid var(--line);border-radius:11px;color:var(--ink);background:#fbfcff}.connect-form input,.connect-form select,.model-select{height:43px;padding:0 12px}.connect-form input,.text-input,.assistant-input{font-size:16px}.connect-form input:focus,.connect-form select:focus,.model-select:focus,.text-input:focus,.assistant-input:focus{border-color:var(--accent);outline:none;box-shadow:0 0 0 4px rgba(89,104,233,.12)}.connect-actions{display:flex;align-items:center;gap:12px}.status{min-height:20px;margin:0;color:var(--muted);font-size:12px}.status[data-kind=success]{color:var(--success)}.status[data-kind=error]{color:var(--error)}
-    .workspace{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.86fr);align-items:start;gap:18px;margin-top:70px}.input-card,.result-card{min-width:0;padding:28px}.result-card{min-height:100%}.section-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:18px}.section-heading h2{font-size:22px}.character-count{color:var(--muted);font-size:12px;white-space:nowrap}.model-control{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;margin:0 0 12px}.model-select{max-width:100%;font-size:13px}.model-info{display:grid;justify-items:end;gap:2px;color:var(--muted);font-size:10px;text-align:right}.model-info strong{color:var(--ink);font-size:11px}.text-input{display:block;min-height:178px;resize:vertical;padding:16px;line-height:1.6}.text-input::placeholder,.assistant-input::placeholder{color:#9aa3b5}.input-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:15px}.shortcut{color:#8a93a5;font-size:10px}.button-group{display:flex;gap:9px}.button{min-height:42px;border:0;border-radius:11px;padding:10px 16px;font-size:13px;font-weight:700;transition:transform .18s ease-out,box-shadow .18s ease-out,background-color .18s ease-out,opacity .18s ease-out}.button.primary{color:#fff;background:var(--accent);box-shadow:0 8px 18px rgba(89,104,233,.2)}.button.secondary{color:var(--ink);background:var(--soft)}.button:hover:not(:disabled){transform:translateY(-1px)}.button:active:not(:disabled){transform:translateY(0)}.status-main{margin-top:14px;min-height:20px;color:var(--muted);font-size:12px}.status-main[data-kind=success]{color:var(--success)}.status-main[data-kind=error]{color:var(--error)}
-    .result-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding-bottom:15px;border-bottom:1px solid var(--line)}.result-head h2{margin:7px 0 0;font-size:22px}.model-badge{max-width:54%;overflow:hidden;padding:6px 8px;border-radius:7px;color:var(--accent);background:var(--accent-soft);font-size:10px;font-weight:700;text-overflow:ellipsis;white-space:nowrap}.output-empty{max-width:380px;margin:20px 0;color:#768097;font-size:13px}.prediction{padding-top:23px}.result-main{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;padding:10px 0 21px;border-bottom:1px solid var(--line)}.result-label{color:var(--accent);font-size:56px;font-weight:700;line-height:1.02}.result-description{margin-top:6px;color:var(--muted);font-size:13px}.confidence{flex:0 0 auto;color:var(--navy);font-family:Consolas,monospace;font-size:12px;text-align:right}.probability-list{display:grid;gap:12px;margin-top:22px}.probability-row{display:grid;grid-template-columns:90px minmax(20px,1fr) 48px;align-items:center;gap:9px;color:var(--muted);font-size:11px}.probability-row strong{color:var(--ink);font-family:Consolas,monospace;font-size:10px;text-align:right}.track{height:7px;overflow:hidden;border-radius:99px;background:#edf0f5}.fill{height:100%;border-radius:99px;background:var(--accent)}.fill[data-emotion=sadness]{background:#7e8ceb}.fill[data-emotion=joy]{background:var(--gold)}.fill[data-emotion=love]{background:var(--pink)}.fill[data-emotion=anger]{background:var(--coral)}.fill[data-emotion=fear]{background:var(--teal)}.fill[data-emotion=surprise]{background:var(--violet)}.footnote{margin-top:14px;color:var(--muted);font-size:11px;line-height:1.5}
-    .examples{margin-top:44px}.examples-heading,.results-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:16px}.examples-heading h2{margin:0;color:var(--navy);font-size:20px}.example-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin-top:17px}.example-card{display:grid;grid-template-columns:10px minmax(0,1fr);column-gap:10px;row-gap:2px;align-items:center;min-width:0;min-height:74px;padding:14px 16px;border:1px solid var(--line);border-radius:15px;color:var(--ink);background:rgba(255,255,255,.78);text-align:left;transition:transform .18s ease-out,border-color .18s ease-out,background-color .18s ease-out}.example-card:hover{border-color:#bcc4ef;background:#fff;transform:translateY(-2px)}.example-dot{grid-row:span 2;width:10px;height:10px;border-radius:50%;background:var(--gold)}.example-dot.uncertain{background:var(--teal)}.example-dot.frustrated{background:var(--coral)}.example-card strong{font-size:13px}.example-card span:last-child{overflow:hidden;color:var(--muted);font-size:11px;text-overflow:ellipsis;white-space:nowrap}
-    .assistant-card,.api-card,.benchmark-card{margin-top:18px;padding:26px 28px}.assistant-head,.api-head,.results-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}.assistant-head h2,.api-head h2,.results-heading h2{font-size:21px}.assistant-badge{padding:6px 8px;border-radius:7px;color:var(--accent);background:var(--accent-soft);font-family:Consolas,monospace;font-size:10px;font-weight:700;white-space:nowrap}.assistant-input{display:block;min-height:142px;resize:vertical;margin-top:19px;padding:15px;line-height:1.6}.assistant-input:disabled{color:#9299a9;background:#f5f6fa}.assistant-actions{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px}.assistant-output{overflow:auto;margin:16px 0 0;padding:16px;border-radius:12px;color:var(--ink);background:var(--soft);font-size:14px;line-height:1.6;white-space:pre-wrap}.api-link{color:var(--accent);font-size:10px;text-decoration:none}.api-grid{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:16px;align-items:stretch;margin-top:17px}.api-grid>div{display:grid;align-content:center;gap:8px;min-width:0;padding:16px;border-radius:12px;background:var(--soft)}.api-grid code{color:var(--ink);font-family:Consolas,monospace;font-size:12px;font-weight:700}.api-grid pre{overflow:auto;margin:0;padding:15px;border-radius:12px;color:#dce4ff;background:var(--navy);font-family:Consolas,monospace;font-size:11px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
-    .results-heading{align-items:flex-end}.results-heading p{max-width:670px;margin:7px 0 0;color:var(--muted);font-size:12px}.table-wrap{overflow:auto;margin-top:20px;border:1px solid var(--line);border-radius:12px;background:#fff}.results-table{width:100%;border-collapse:collapse;font-size:12px}.results-table th,.results-table td{padding:11px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}.results-table th{color:var(--muted);background:#fafbfe;font-size:10px;font-weight:700;text-transform:uppercase}.results-table tr:last-child td{border-bottom:0}.results-table td:nth-child(n+4){font-family:Consolas,monospace;font-variant-numeric:tabular-nums;white-space:nowrap}.tag{display:inline-flex;padding:3px 7px;border-radius:6px;color:#46516a;background:#eef1f8;font-size:10px;font-weight:650}.tag.baseline{color:#3a678b;background:#eaf4fa}.tag.diagnostic{color:#8a592b;background:#fbf1e6}.package-list{display:grid;gap:8px;margin-top:18px}.package-row{display:grid;grid-template-columns:minmax(145px,.65fr) minmax(0,2fr) auto;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);font-size:11px}.package-row:last-child{border-bottom:0}.package-row>span:nth-child(2){color:var(--muted)}.availability{color:var(--success);font-size:10px;font-weight:700;white-space:nowrap}.availability.missing{color:var(--muted)}.results-caption{margin:14px 0 0;color:var(--muted);font-size:10px;line-height:1.5}.footer{display:flex;justify-content:space-between;gap:14px;margin-top:52px;padding-top:17px;border-top:1px solid rgba(21,32,56,.1);color:#8790a2;font-family:Consolas,monospace;font-size:10px;line-height:1.5}
-    @media(hover:hover) and (pointer:fine){.button:hover:not(:disabled){box-shadow:0 10px 22px rgba(89,104,233,.17)}}
-    @media(max-width:900px){.workspace{grid-template-columns:1fr;margin-top:54px}.result-card{min-height:0}.connect-card{grid-template-columns:1fr}.connect-form{max-width:none}}
-    @media(max-width:680px){.topbar{height:auto;min-height:68px;flex-wrap:wrap;padding:12px 18px;gap:10px}.course-tag{display:none}.top-actions{gap:10px}.local-indicator{font-size:0}.local-indicator .dot{font-size:initial}.results-link{font-size:11px}.shell{width:calc(100% - 32px);padding:48px 0 30px}.hero h1{font-size:50px}.hero-copy{font-size:17px}.metric-row{gap:22px}.metric-row strong{font-size:18px}.connect-card,.input-card,.result-card,.assistant-card,.api-card,.benchmark-card{padding:21px;border-radius:17px}.connect-card{gap:16px}.workspace{gap:15px}.section-heading h2,.connect-copy h2{font-size:19px}.model-control{grid-template-columns:minmax(0,1fr);gap:5px}.model-info{justify-items:start;text-align:left}.text-input{min-height:160px}.example-grid{grid-template-columns:1fr;gap:9px}.example-card{min-height:62px}.examples-heading{align-items:flex-start;flex-direction:column}.api-grid,.field-row{grid-template-columns:1fr}.assistant-actions,.connect-actions,.input-footer{align-items:flex-start;flex-direction:column}.button-group,.button-group .button,.connect-actions .button,.assistant-actions .button{width:100%}.assistant-head,.api-head,.results-heading{align-items:flex-start;flex-direction:column}.table-wrap{overflow:visible;border:0;background:transparent}.results-table{display:block;min-width:0}.results-table thead{display:none}.results-table tbody{display:grid;gap:10px}.results-table tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 14px;padding:13px;border:1px solid var(--line);border-radius:12px;background:#fff}.results-table td{display:block;min-width:0;padding:0;border:0;white-space:normal!important;overflow-wrap:anywhere}.results-table td:first-child,.results-table td:nth-child(2){grid-column:1/-1}.results-table td:nth-child(2){font-weight:650}.results-table td:nth-child(n+3)::before{content:attr(data-label);display:block;margin-bottom:2px;color:var(--muted);font-size:9px;font-weight:650;text-transform:uppercase}.package-row{grid-template-columns:minmax(0,1fr) auto;gap:4px 10px}.package-row>span:nth-child(2){grid-column:1/-1;grid-row:2}.footer{align-items:flex-start;flex-direction:column}}
-    @media(max-width:380px){.hero h1{font-size:44px}.result-label{font-size:48px}.result-main{align-items:flex-start;flex-direction:column}.confidence{text-align:left}.probability-row{grid-template-columns:74px minmax(15px,1fr) 44px}.top-actions{gap:7px}}
-    @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
-  </style>
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%236f8cff'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%23ff6fa8'/%3E%3C/svg%3E">
 </head>
 <body>
+  <a class="skip" href="#workspace">Skip to the analyzer</a>
+
   <header class="topbar">
-    <a class="brand" href="/" aria-label="Emotion Classifier home"><span class="brand-mark">EC</span><span>Emotion Classifier</span></a>
-    <span class="course-tag" id="course-label">EMOTION CLASSIFIER</span>
+    <a class="brand" href="/" aria-label="Emotion Classifier home">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h3l2.2-6 3.6 12 2.8-9 1.8 3H21"/></svg>
+      </span>
+      <span class="brand-text"><strong id="brand-name">Emotion Classifier</strong><small id="brand-sub">SIX-CLASS · LOCAL</small></span>
+    </a>
+    <nav class="topnav" aria-label="Sections">
+      <a href="#workspace" id="nav-analyze">Analyze</a>
+      <a href="#pipeline" id="nav-pipeline">Pipeline</a>
+      <a href="#research" id="nav-research">Research</a>
+      <a href="#architecture" id="nav-architecture">Architecture</a>
+      <a href="#model-results" id="nav-results">Results</a>
+    </nav>
     <div class="top-actions">
-      <a class="results-link" id="results-link" href="#model-results">TEST RESULTS</a>
-      <span class="local-indicator"><span class="dot" aria-hidden="true"></span><span id="local-label">Local model engine</span></span>
-      <div class="lang-switch" role="group" aria-label="Language"><button type="button" data-lang="en" aria-pressed="true">EN</button><button type="button" data-lang="zh" aria-pressed="false">中文</button></div>
+      <span class="status-pill" id="service-pill" data-state="idle"><span class="dot" aria-hidden="true"></span><span id="local-label">Local model engine</span></span>
+      <div class="lang-switch" role="group" aria-label="Language">
+        <button type="button" data-lang="en" aria-pressed="true">EN</button>
+        <button type="button" data-lang="zh" aria-pressed="false">中文</button>
+      </div>
+      <button class="icon-btn" id="theme-toggle" type="button" aria-label="Toggle color theme">
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5Z"/></svg>
+      </button>
     </div>
   </header>
 
-  <main class="shell">
-    <section class="hero" aria-labelledby="page-title">
-      <div class="eyebrow" id="eyebrow">TEXT EMOTION ANALYSIS</div>
-      <h1 id="page-title">Read the feeling<br><em>inside the words.</em></h1>
-      <p class="hero-copy" id="page-subtitle">Paste a short English sentence and the model will estimate its dominant emotion across six categories.</p>
-      <div class="metric-row" aria-label="Selected model metrics">
-        <div><strong>6</strong><span id="metric-classes">emotion classes</span></div>
-        <div><strong id="metric-accuracy">--</strong><span id="metric-accuracy-label">selected-model accuracy</span></div>
-        <div><strong id="metric-macrof1">--</strong><span id="metric-macrof1-label">selected-model Macro-F1</span></div>
+  <main>
+    <!-- ============================================================ hero -->
+    <section class="hero shell" aria-labelledby="page-title">
+      <div class="hero-copy-block">
+        <div class="eyebrow" id="eyebrow">TEXT EMOTION ANALYSIS</div>
+        <h1 id="page-title">Read the feeling <em>inside the words.</em></h1>
+        <p class="hero-copy" id="page-subtitle">Paste a short English sentence and the model will estimate its dominant emotion across six categories.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary btn-lg" href="#workspace" id="cta-analyze">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            <span id="cta-analyze-label">Analyze a sentence</span>
+          </a>
+          <a class="btn btn-lg btn-ghost" href="#research" id="cta-research">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19h16M7 16V9M12 16V5M17 16v-4"/></svg>
+            <span id="cta-research-label">Explore the research</span>
+          </a>
+        </div>
+        <div class="hero-metrics" aria-label="Selected model metrics">
+          <div class="hero-metric" data-tone="best"><strong id="metric-accuracy">94.60%</strong><span id="metric-accuracy-label">extension test accuracy</span></div>
+          <div class="hero-metric"><strong id="metric-macrof1">0.911</strong><span id="metric-macrof1-label">extension Macro-F1</span></div>
+          <div class="hero-metric"><strong id="metric-errors">108</strong><span id="metric-errors-label">errors / 2,000 test rows</span></div>
+          <div class="hero-metric"><strong>6</strong><span id="metric-classes">emotion classes</span></div>
+        </div>
+      </div>
+
+      <div class="hero-visual" aria-label="Live emotion field visualization">
+        <canvas class="field-canvas" id="emotion-field" aria-hidden="true"></canvas>
+        <div class="field-overlay">
+          <div class="field-head">
+            <div><h2 id="field-title">Emotion embedding space</h2><p id="field-copy">A 3D projection of the six emotion clusters. Drag to rotate; run a prediction to see where the sentence lands.</p></div>
+            <span class="field-tag" id="field-tag">6 CLASSES</span>
+          </div>
+          <div class="field-legend" id="field-legend"></div>
+        </div>
       </div>
     </section>
 
-    <section class="connect-card panel" aria-labelledby="connect-title">
-      <div class="connect-copy">
-        <span class="section-kicker" id="provider-kicker">OPTIONAL PROVIDER</span>
-        <h2 id="connect-title">Connect your API provider</h2>
-        <p id="provider-copy">Use your own provider key for an additional assistant response. The key stays in this browser session and is sent only when you test or ask the provider.</p>
-        <div id="provider-url" class="provider-url">https://api.deepseek.com/chat/completions</div>
-      </div>
-      <form id="provider-form" class="connect-form">
-        <div class="field-row">
-          <label><span id="provider-label">Provider</span><select id="provider-select"><option value="deepseek">DeepSeek</option><option value="openai">OpenAI</option></select></label>
-          <label><span id="provider-model-label">Model</span><select id="provider-model"><option value="deepseek-v4-flash">deepseek-v4-flash</option><option value="deepseek-v4-pro">deepseek-v4-pro</option></select></label>
+    <!-- ======================================================== workspace -->
+    <section class="section shell" id="workspace" aria-labelledby="input-title">
+      <div class="section-head">
+        <div>
+          <span class="kicker" id="workspace-kicker">01 · INFERENCE</span>
+          <h2 id="workspace-title">Analyze a sentence</h2>
+          <p id="workspace-copy">Everything runs on this computer. Pick an installed checkpoint, type a sentence, and inspect the full decision path.</p>
         </div>
-        <label id="custom-model-wrap" class="custom-model" hidden><span id="custom-model-label">Custom model ID</span><input id="custom-model-input" type="text" maxlength="128" autocomplete="off" spellcheck="false" placeholder="Enter the model ID shown in your OpenAI account"></label>
-        <label><span id="api-key-label">API key</span><input id="provider-key" type="password" placeholder="API key" autocomplete="off" spellcheck="false" maxlength="300"></label>
-        <div class="connect-actions"><button id="bind-button" class="button primary" type="button">Bind and test</button><span id="bind-status" class="status" role="status" aria-live="polite">Not connected</span></div>
-      </form>
-    </section>
-
-    <section class="workspace" aria-label="Emotion analysis workspace">
-      <div class="input-card panel">
-        <div class="section-heading">
-          <div><span class="section-kicker" id="input-kicker">01 / INPUT</span><h2 id="input-title">What does the sentence express?</h2></div>
-          <span id="character-count" class="character-count">0 characters</span>
-        </div>
-        <div class="model-control">
-          <div><label id="model-label" for="model-select">Local classifier</label><select id="model-select" class="model-select" aria-describedby="model-info"><option value="m4">Loading local models…</option></select></div>
-          <div id="model-info" class="model-info"><strong id="selected-source">Local checkpoint</strong><span id="selected-metrics"></span></div>
-        </div>
-        <label class="sr-only" id="text-label" for="text-input">English sentence</label>
-        <textarea id="text-input" class="text-input" rows="6" maxlength="5000" autocomplete="off" spellcheck="false" placeholder="I felt nervous before the presentation, but I was proud when it was over."></textarea>
-        <div class="input-footer">
-          <span class="shortcut" id="shortcut">Ctrl / Cmd + Enter to analyze</span>
-          <div class="button-group"><button id="clear-button" class="button secondary" type="button">Clear</button><button id="run-button" class="button primary" type="button" disabled><span id="run-label">Analyze emotion</span></button></div>
-        </div>
-        <div id="status" class="status-main" role="status" aria-live="polite">Checking the local model service…</div>
       </div>
 
-      <section class="result-card panel" aria-labelledby="result-title">
-        <div class="result-head"><div><span class="section-kicker" id="result-kicker">02 / RESULT</span><h2 id="result-title">Dominant emotion</h2></div><span id="model-badge" class="model-badge">LOCAL MODEL</span></div>
-        <p id="output-empty" class="output-empty">Your selected model's prediction and six class probabilities will appear here.</p>
-        <div id="prediction" class="prediction" hidden>
-          <div class="result-main"><div><div id="emotion" class="result-label"></div><div id="emotion-description" class="result-description"></div></div><div id="confidence" class="confidence"></div></div>
-          <div id="probabilities" class="probability-list"></div>
-          <div id="inference-time" class="footnote"></div>
-        </div>
-      </section>
-    </section>
+      <div class="workspace">
+        <div class="card card-pad input-card">
+          <div class="work-head">
+            <div><span class="kicker" id="input-kicker">01 / INPUT</span><h3 id="input-title">What does the sentence express?</h3></div>
+            <span id="character-count" class="count">0 characters</span>
+          </div>
 
-    <section class="examples" aria-labelledby="examples-title">
-      <div class="examples-heading"><span class="section-kicker" id="examples-kicker">TRY A SAMPLE</span><h2 id="examples-title">Start with one of these</h2></div>
-      <div class="example-grid">
-        <button class="example-card" type="button" data-emotion="joy" data-example="I am so happy that everything worked out today."><span class="example-dot" aria-hidden="true"></span><strong id="sample-joy-title">Positive moment</strong><span id="sample-joy-copy">“Everything worked out”</span></button>
-        <button class="example-card" type="button" data-emotion="fear" data-example="I keep worrying that something will go wrong."><span class="example-dot uncertain" aria-hidden="true"></span><strong id="sample-fear-title">Uncertain feeling</strong><span id="sample-fear-copy">“Something will go wrong”</span></button>
-        <button class="example-card" type="button" data-emotion="anger" data-example="I am tired of being ignored and it makes me angry."><span class="example-dot frustrated" aria-hidden="true"></span><strong id="sample-anger-title">Frustrated reaction</strong><span id="sample-anger-copy">“Makes me angry”</span></button>
+          <div class="model-row">
+            <label class="field-label" id="model-label" for="model-select">Local classifier</label>
+            <div class="select-wrap">
+              <select id="model-select" class="model-select" aria-describedby="model-info"><option value="m4">Loading local models…</option></select>
+            </div>
+            <div id="model-info" class="model-meta"></div>
+          </div>
+
+          <div class="composer">
+            <label class="field-label" id="text-label" for="text-input">English sentence</label>
+            <textarea id="text-input" class="text-input" rows="6" maxlength="5000" autocomplete="off" spellcheck="false" placeholder="I felt nervous before the presentation, but I was proud when it was over."></textarea>
+            <div class="composer-foot">
+              <span class="hint" id="shortcut">Ctrl / Cmd + Enter to analyze</span>
+              <div class="button-group" style="display:flex;gap:8px">
+                <button id="clear-button" class="btn btn-ghost btn-sm" type="button">Clear</button>
+                <button id="run-button" class="btn btn-primary" type="button" disabled>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M5.6 18.4l2.8-2.8M15.6 8.4l2.8-2.8"/></svg>
+                  <span id="run-label">Analyze emotion</span>
+                </button>
+              </div>
+            </div>
+            <div id="status" class="status-line" role="status" aria-live="polite">Checking the local model service…</div>
+          </div>
+        </div>
+
+        <section class="card card-pad result-card" aria-labelledby="result-title">
+          <div class="result-head">
+            <div><span class="kicker" id="result-kicker">02 / RESULT</span><h3 id="result-title">Dominant emotion</h3></div>
+            <span id="model-badge" class="badge">LOCAL MODEL</span>
+          </div>
+          <div id="output-empty" class="empty">
+            <div class="empty-ring" aria-hidden="true">
+              <svg viewBox="0 0 100 100" fill="none">
+                <circle cx="50" cy="50" r="42" stroke="currentColor" stroke-opacity=".12" stroke-width="6"/>
+                <circle cx="50" cy="50" r="42" stroke="url(#ring-grad)" stroke-width="6" stroke-linecap="round" stroke-dasharray="36 228"/>
+                <defs><linearGradient id="ring-grad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6f8cff"/><stop offset=".5" stop-color="#ff6fa8"/><stop offset="1" stop-color="#ffc24d"/></linearGradient></defs>
+              </svg>
+            </div>
+            <p id="output-empty-text">Your selected model's prediction and six class probabilities will appear here.</p>
+          </div>
+          <div id="prediction" class="prediction" hidden>
+            <div class="verdict">
+              <div>
+                <div id="emotion" class="verdict-label"></div>
+                <div id="emotion-description" class="verdict-sub"></div>
+              </div>
+              <div class="verdict-conf"><strong id="confidence-value">0%</strong><span id="confidence-label">confidence</span></div>
+            </div>
+            <div id="probabilities" class="probs"></div>
+            <div id="inference-time" class="result-foot"></div>
+          </div>
+        </section>
+      </div>
+
+      <div class="samples" id="sample-grid" style="margin-top:16px" aria-labelledby="samples-title">
+        <span class="sr-only" id="samples-title">Sample sentences</span>
       </div>
     </section>
 
-    <section class="assistant-card panel" aria-labelledby="assistant-title">
-      <div class="assistant-head"><div><span class="section-kicker" id="assistant-kicker">OPTIONAL PROVIDER ASSISTANT</span><h2 id="assistant-title">Ask a follow-up question</h2></div><span id="assistant-badge" class="assistant-badge">NOT CONNECTED</span></div>
-      <label class="sr-only" id="assistant-label" for="assistant-input">Follow-up question</label>
-      <textarea id="assistant-input" class="assistant-input" rows="4" maxlength="10000" placeholder="Ask the provider to explain the prediction or explore another sentence." disabled></textarea>
-      <div class="assistant-actions"><span id="assistant-status" class="status" role="status" aria-live="polite">Bind a provider to enable this panel.</span><button id="ask-button" class="button primary" type="button" disabled>Ask provider</button></div>
-      <pre id="assistant-output" class="assistant-output" hidden></pre>
+    <!-- ========================================================= pipeline -->
+    <section class="section shell" id="pipeline" aria-labelledby="pipeline-title">
+      <div class="section-head">
+        <div>
+          <span class="kicker" id="pipeline-kicker">02 · DECISION PATH</span>
+          <h2 id="pipeline-title">How the model decided</h2>
+          <p id="pipeline-copy">Every branch of the multi-branch extension, the fusion weights, and the selective reranking gate for the sentence you just analyzed.</p>
+        </div>
+        <div class="seg" role="group" aria-label="Pipeline view">
+          <button type="button" id="pipeline-view-flow" aria-pressed="true">Flow</button>
+          <button type="button" id="pipeline-view-table" aria-pressed="false">Table</button>
+        </div>
+      </div>
+      <div class="card card-pad">
+        <div id="pipeline-body" class="pipeline"></div>
+      </div>
     </section>
 
-    <section class="api-card panel" aria-labelledby="api-title">
-      <div class="api-head"><div><span class="section-kicker" id="api-kicker">DEVELOPER API</span><h2 id="api-title">Verify the local backend</h2></div><a id="health-link" class="api-link" href="/api/health" target="_blank" rel="noreferrer">GET /api/health</a></div>
-      <div class="api-grid"><div><span id="prediction-endpoint-label">Prediction endpoint</span><code>POST /api/predict</code></div><pre id="api-sample">{"text":"I feel nervous before the presentation.","model":"m4"}</pre></div>
+    <!-- ========================================================= research -->
+    <section class="section shell" id="research" aria-labelledby="research-title">
+      <div class="section-head">
+        <div>
+          <span class="kicker" id="research-kicker">03 · RESEARCH</span>
+          <h2 id="research-title">Inside the 94.60% extension</h2>
+          <p id="research-copy">Aggregate results on the official 2,000-example test split, the training records behind each component, and what the remaining errors look like.</p>
+        </div>
+      </div>
+
+      <div class="research-grid">
+        <figure class="card card-pad col-7" aria-labelledby="viz-progression-title">
+          <div class="viz-head">
+            <div><span class="kicker">FIG. 1</span><h3 id="viz-progression-title">Accuracy progression</h3><p id="viz-progression-copy">Official test accuracy as each component was added.</p></div>
+            <div class="seg" role="group" aria-label="Progression metric">
+              <button type="button" data-metric="accuracy" aria-pressed="true">Accuracy</button>
+              <button type="button" data-metric="macroF1" aria-pressed="false">Macro-F1</button>
+            </div>
+          </div>
+          <div id="viz-progression"></div>
+        </figure>
+
+        <figure class="card card-pad col-5" aria-labelledby="viz-class-title">
+          <div class="viz-head">
+            <div><span class="kicker">FIG. 2</span><h3 id="viz-class-title">Per-class performance</h3><p id="viz-class-copy">Precision, recall and F1 for each emotion.</p></div>
+            <div class="seg" role="group" aria-label="Per-class metric">
+              <button type="button" data-classmetric="f1" aria-pressed="true">F1</button>
+              <button type="button" data-classmetric="precision" aria-pressed="false">Precision</button>
+              <button type="button" data-classmetric="recall" aria-pressed="false">Recall</button>
+            </div>
+          </div>
+          <div id="viz-class"></div>
+        </figure>
+
+        <figure class="card card-pad col-6" aria-labelledby="viz-loss-title">
+          <div class="viz-head">
+            <div><span class="kicker">FIG. 3</span><h3 id="viz-loss-title">Training loss records</h3><p id="viz-loss-copy">Saved training losses. Panels keep their own scale; values are not comparable across models.</p></div>
+            <div class="seg" role="group" aria-label="Loss model" id="loss-tabs"></div>
+          </div>
+          <div id="viz-loss"></div>
+        </figure>
+
+        <figure class="card card-pad col-6" aria-labelledby="viz-heat-title">
+          <div class="viz-head">
+            <div><span class="kicker">FIG. 4</span><h3 id="viz-heat-title">Confusion matrix</h3><p id="viz-heat-copy">Rows are true labels, columns are predictions, on the 2,000-row test split.</p></div>
+            <div class="seg" role="group" aria-label="Confusion display">
+              <button type="button" data-heat="count" aria-pressed="true">Counts</button>
+              <button type="button" data-heat="row" aria-pressed="false">Row %</button>
+            </div>
+          </div>
+          <div id="viz-heat"></div>
+        </figure>
+
+        <figure class="card card-pad col-6" aria-labelledby="viz-errors-title">
+          <div class="viz-head">
+            <div><span class="kicker">FIG. 5</span><h3 id="viz-errors-title">Where the 108 errors go</h3><p id="viz-errors-copy">Most frequent true → predicted confusions among the residual errors.</p></div>
+          </div>
+          <div id="viz-errors"></div>
+        </figure>
+
+        <figure class="card card-pad col-6" aria-labelledby="viz-cats-title">
+          <div class="viz-head">
+            <div><span class="kicker">FIG. 6</span><h3 id="viz-cats-title">Why they are hard</h3><p id="viz-cats-copy">Post-hoc linguistic review of the residual errors, grouped by the dominant difficulty.</p></div>
+            <div class="seg" role="group" aria-label="Error grouping">
+              <button type="button" data-errgroup="category" aria-pressed="true">Linguistic</button>
+              <button type="button" data-errgroup="support" aria-pressed="false">Evidence</button>
+            </div>
+          </div>
+          <div id="viz-cats"></div>
+        </figure>
+      </div>
     </section>
 
-    <section id="model-results" class="benchmark-card panel" aria-labelledby="results-heading">
-      <div class="results-heading"><div><span class="section-kicker" id="results-kicker">EXPERIMENTS</span><h2 id="results-heading">Model test results</h2><p id="results-scope"></p></div></div>
-      <div class="table-wrap"><table class="results-table"><thead><tr><th id="th-group">Group</th><th id="th-model">Model / method</th><th id="th-split">Split</th><th id="th-accuracy">Accuracy</th><th id="th-macrof1">Macro-F1</th><th id="th-errors">Errors</th></tr></thead><tbody id="results-body"></tbody></table></div>
-      <p id="bert-caveat" class="footnote"></p>
-      <h3 id="packages-heading" class="section-title">Local model packs</h3><p id="packages-copy" class="results-intro">The model selector only enables packs installed on this computer.</p>
-      <div id="package-list" class="package-list"></div><p id="results-caption" class="results-caption"></p>
+    <!-- ===================================================== architecture -->
+    <section class="section shell" id="architecture" aria-labelledby="architecture-title">
+      <div class="section-head">
+        <div>
+          <span class="kicker" id="architecture-kicker">04 · ARCHITECTURE</span>
+          <h2 id="architecture-title">The extension, layer by layer</h2>
+          <p id="architecture-copy">Three independently fine-tuned RoBERTa-base branches, a C6-derived branch that reuses the upper eight layers, and a selective Multilingual E5 cross-encoder.</p>
+        </div>
+      </div>
+      <div class="card card-pad">
+        <div id="arch-body" class="arch"></div>
+      </div>
     </section>
 
-    <footer class="footer"><span id="footer-left">Trained on the dair-ai/emotion dataset</span><span id="footer-right">Local model inference · 6 labels</span></footer>
+    <!-- ========================================================== results -->
+    <section class="section shell" id="model-results" aria-labelledby="results-heading">
+      <div class="section-head">
+        <div>
+          <span class="kicker" id="results-kicker">05 · EXPERIMENTS</span>
+          <h2 id="results-heading">Model test results</h2>
+          <p id="results-scope">Official 2,000-example test split; aggregate results for project evaluation.</p>
+        </div>
+      </div>
+      <div class="card card-pad">
+        <div class="table-wrap">
+          <table class="results-table">
+            <thead><tr><th id="th-group">Group</th><th id="th-model">Model / method</th><th id="th-split">Split</th><th id="th-accuracy">Accuracy</th><th id="th-macrof1">Macro-F1</th><th id="th-errors">Errors</th></tr></thead>
+            <tbody id="results-body"></tbody>
+          </table>
+        </div>
+        <p id="bert-caveat" class="foot-note"></p>
+        <h3 id="packages-heading" class="viz-head" style="margin-top:24px"><span style="font-size:14.5px;font-weight:650">Local model packs</span></h3>
+        <p id="packages-copy" class="foot-note" style="margin-top:-6px">The selector only enables packs installed on this computer.</p>
+        <div id="package-list" class="packs"></div>
+        <p id="results-caption" class="foot-note"></p>
+      </div>
+    </section>
+
+    <!-- ======================================================== assistant -->
+    <section class="section shell" id="assistant" aria-labelledby="assistant-title">
+      <div class="section-head">
+        <div>
+          <span class="kicker" id="assistant-section-kicker">06 · OPTIONAL ASSISTANT</span>
+          <h2 id="assistant-section-title">Ask a follow-up question</h2>
+          <p id="assistant-section-copy">Local classification never needs an API key. Connect a provider only if you want a second opinion or an explanation.</p>
+        </div>
+      </div>
+      <div class="assistant-grid">
+        <div class="card card-pad">
+          <div class="viz-head">
+            <div><span class="kicker" id="provider-kicker">OPTIONAL PROVIDER</span><h3 id="connect-title">Connect your API provider</h3></div>
+            <span id="assistant-badge" class="badge">NOT CONNECTED</span>
+          </div>
+          <p id="provider-copy" class="foot-note" style="margin-top:-4px">Use your own provider key for an additional assistant response. The key stays in this browser session and is sent only when you test or ask the provider.</p>
+          <form id="provider-form" style="margin-top:14px">
+            <div class="form-grid">
+              <div><label class="field-label" id="provider-label" for="provider-select">Provider</label>
+                <div class="select-wrap"><select id="provider-select"><option value="deepseek">DeepSeek</option><option value="openai">OpenAI</option></select></div></div>
+              <div><label class="field-label" id="provider-model-label" for="provider-model">Model</label>
+                <div class="select-wrap"><select id="provider-model"><option value="deepseek-v4-flash">deepseek-v4-flash</option></select></select></div></div>
+            </div>
+            <div id="custom-model-wrap" style="margin-top:10px" hidden>
+              <label class="field-label" id="custom-model-label" for="custom-model-input">Custom model ID</label>
+              <input id="custom-model-input" type="text" maxlength="128" autocomplete="off" spellcheck="false" placeholder="Enter the model ID shown in your OpenAI account">
+            </div>
+            <div style="margin-top:10px">
+              <label class="field-label" id="api-key-label" for="provider-key">API key</label>
+              <input id="provider-key" type="password" placeholder="API key" autocomplete="off" spellcheck="false" maxlength="300">
+            </div>
+            <div class="form-actions">
+              <button id="bind-button" class="btn btn-primary btn-sm" type="button">Bind and test</button>
+              <span id="bind-status" class="status-line" role="status" aria-live="polite">Not connected</span>
+            </div>
+          </form>
+          <p id="provider-url" class="foot-note mono">https://api.deepseek.com/chat/completions</p>
+        </div>
+
+        <div class="card card-pad">
+          <div class="viz-head">
+            <div><span class="kicker" id="assistant-kicker">ASSISTANT</span><h3 id="assistant-title">Ask a follow-up question</h3></div>
+          </div>
+          <label class="sr-only" id="assistant-label" for="assistant-input">Follow-up question</label>
+          <textarea id="assistant-input" class="assistant-input" rows="4" maxlength="10000" placeholder="Ask the provider to explain the prediction or explore another sentence." disabled></textarea>
+          <div class="form-actions">
+            <button id="ask-button" class="btn btn-primary btn-sm" type="button" disabled>Ask provider</button>
+            <span id="assistant-status" class="status-line" role="status" aria-live="polite">Bind a provider to enable this panel.</span>
+          </div>
+          <pre id="assistant-output" class="assistant-output" hidden></pre>
+        </div>
+      </div>
+
+      <div class="card card-pad" style="margin-top:16px">
+        <div class="viz-head">
+          <div><span class="kicker" id="api-kicker">DEVELOPER API</span><h3 id="api-title">Verify the local backend</h3></div>
+          <a id="health-link" class="btn btn-sm btn-ghost" href="/api/health" target="_blank" rel="noreferrer">GET /api/health</a>
+        </div>
+        <div class="endpoint"><span id="prediction-endpoint-label">Prediction endpoint</span><code>POST /api/predict</code></div>
+        <pre id="api-sample" class="api-sample">{"text":"I feel nervous before the presentation.","model":"m4"}</pre>
+      </div>
+    </section>
+
+    <footer class="footer shell">
+      <span id="footer-left">Trained on the dair-ai/emotion dataset</span>
+      <span id="footer-right" class="mono">Local model inference · 6 labels</span>
+    </footer>
   </main>
+
+  <script src="/viz.js" defer></script>
   <script src="/app.js" defer></script>
 </body>
 </html>

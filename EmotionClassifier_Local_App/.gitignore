@@ -4,3 +4,4 @@ models/
 logs/
 LOCAL_APP_MANIFEST.json
 model-assets/downloads/
+__pycache__/
