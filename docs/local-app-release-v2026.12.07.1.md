@@ -8,6 +8,10 @@ This release adds a Windows setup package and cleaned notebooks to the existing 
 |---|---|---|
 | `EmotionClassifier_Local_App_v2026.12.07.1.zip` | Bilingual Windows setup, local UI/API, pinned model manifests, and bundled classic models | `ef1ea87b44cf1275aac3736ce601a0587e548c97b0ad3e5de1af2bc3f3878e12` |
 | `Project_Reproducibility_Notebooks_v2026.12.07.1.zip` | Data-cleaning and baseline-training notebooks with cell outputs removed | `bb4d8c4651b9e7503b6b0f46f52c4cfa9b6ba64cb97c67e9232c330833a935cc` |
+| `Emotion_Classifier_Extension_Receipts_v2026.12.07.1.zip` | Aggregate final result, release audit, asset manifest, and per-component training receipts | `7177086d197b172655d4d107bd8ad502a9d3176fdd9ea8c94651b89fe4eea7a2` |
+| `Technical_Report.pdf` | Full extension report | `37314bf3f5548bc311dc254bed7e3c26d0a4eadd1feb2d93dbfe4426987fc7f2` |
+| `Technical_Report.docx` | Editable full extension report | `47b7bdb5cefa0738eb535d49df51f6ea174062c579fdedbdadaf0f157d35860c` |
+| `Technical_Report.md` | Report source | `0197becc1b10f8c34707734f8be883a677d45cae1e643f406340e7d26135e17b` |
 
 The app ZIP does not include the large Transformer checkpoints. Run `Initialize-Local.bat`, select the extension or model bundles, and the app downloads the pinned assets from releases `v2026.11.23` and `v2026.12.07`. The classic-model ZIP is included. The package manifest verifies every bundled source file.
 
